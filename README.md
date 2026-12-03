@@ -63,6 +63,10 @@ The Python script reads optional `my-inventory.json` and `my-cubes.json` files n
 
 **Data notes.** blablalink stores treasure levels from 0, so API level 2 is Phase 3, the maximum; the JSON has both. HP, ATK and DEF combine level, limit break, core, research, bond, gear, cube and doll, as blablalink's own page does. On a real account, recalculated CP matched the game exactly for about 97% of Nikkes and was off by 1 for the rest.
 
+## Support
+
+Kosmik Synchro is free, with nothing locked behind a donation. If you enjoy it and want to contribute something, there's a [Ko-fi](https://ko-fi.com/kosmikgg).
+
 ## Credits
 
 The endpoints were found by reading [ExiaInvasion](https://github.com/IsolateOB/ExiaInvasion) and [nikke-battle-simulator](https://github.com/FlyingSB/nikke-battle-simulator). The code here was written separately.

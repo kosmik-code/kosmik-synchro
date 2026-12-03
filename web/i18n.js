@@ -44,6 +44,7 @@ const ES = {
   'foot.unofficial': 'Herramienta de fans no oficial, sin relación con SHIFT UP ni Level Infinite.',
   'foot.more': 'Más herramientas de Kosmik',
   'foot.source': 'Código fuente',
+  'foot.kofi': 'Apoyar en Ko-fi',
 };
 
 const EN = {
@@ -89,6 +90,7 @@ const EN = {
   'foot.unofficial': 'Unofficial fan tool, not affiliated with SHIFT UP or Level Infinite.',
   'foot.more': 'More Kosmik tools',
   'foot.source': 'Source code',
+  'foot.kofi': 'Support on Ko-fi',
 };
 
 const DICTS = { es: ES, en: EN };
