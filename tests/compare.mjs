@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,12 +29,12 @@ const acc = f.normalize(raw, data, { inventory: optional('my-inventory.json'), c
 const out = mkdtempSync(join(tmpdir(), 'nikke-compare-'));
 try {
   execFileSync('python', [join(root, 'nikke_export.py'), rawPath, '--offline', '--out', out]);
-  const py = (name) => readFileSync(join(out, name), 'utf8');
+  const py = (kind) => readFileSync(join(out, readdirSync(out).find((name) => name.startsWith(`nikke-${kind}-`))), 'utf8');
   const noPointZero = (s) => s.replace(/(\d)\.0(?=,|\r)/g, '$1'); // Python writes 40.0, JavaScript 40
-  assert.deepEqual(JSON.parse(JSON.stringify(acc)), JSON.parse(py('account.json')));
-  assert.equal(f.toMarkdown(acc), py('account.md').replaceAll('\r\n', '\n'));
-  assert.equal(f.toRosterCsv(acc), noPointZero(py('roster.csv')));
-  assert.equal(f.toGearCsv(acc), noPointZero(py('gear.csv')));
+  assert.deepEqual(JSON.parse(JSON.stringify(acc)), JSON.parse(py('account')));
+  assert.equal(f.toMarkdown(acc), py('report').replaceAll('\r\n', '\n'));
+  assert.equal(f.toRosterCsv(acc), noPointZero(py('roster')));
+  assert.equal(f.toGearCsv(acc), noPointZero(py('gear')));
 } finally {
   rmSync(out, { recursive: true });
 }

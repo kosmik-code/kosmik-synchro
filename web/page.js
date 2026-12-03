@@ -168,17 +168,24 @@ function importManual(json) {
 
 // ---------------------------------------------------------------- saving
 
+// When the data was exported, in local time, e.g. 2026-11-28_15-38. Matches the nikke-raw file's name.
+function exportStamp() {
+  let at = new Date(account.exported_at ?? NaN);
+  if (Number.isNaN(at.getTime())) at = new Date();
+  return new Date(at - at.getTimezoneOffset() * 60000).toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
+}
+
 const FILES = {
-  md: ['nikke-report.md', 'text/markdown', toMarkdown],
-  roster: ['nikke-roster.csv', 'text/csv', (a) => '\uFEFF' + toRosterCsv(a)], // the BOM makes Excel read UTF-8
-  gear: ['nikke-gear.csv', 'text/csv', (a) => '\uFEFF' + toGearCsv(a)],
-  json: ['nikke-account.json', 'application/json', (a) => JSON.stringify(a, null, 2)],
+  md: ['report', 'md', 'text/markdown', toMarkdown],
+  roster: ['roster', 'csv', 'text/csv', (a) => '\uFEFF' + toRosterCsv(a)], // the BOM makes Excel read UTF-8
+  gear: ['gear', 'csv', 'text/csv', (a) => '\uFEFF' + toGearCsv(a)],
+  json: ['account', 'json', 'application/json', (a) => JSON.stringify(a, null, 2)],
 };
 for (const btn of document.querySelectorAll('[data-save]')) {
   btn.addEventListener('click', () => {
-    const [name, type, make] = FILES[btn.dataset.save];
+    const [name, ext, type, make] = FILES[btn.dataset.save];
     const url = URL.createObjectURL(new Blob([make(account)], { type }));
-    Object.assign(document.createElement('a'), { href: url, download: name }).click();
+    Object.assign(document.createElement('a'), { href: url, download: `nikke-${name}-${exportStamp()}.${ext}` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   });
 }

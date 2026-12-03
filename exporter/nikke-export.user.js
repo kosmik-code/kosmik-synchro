@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kosmik Synchro export
 // @namespace    kosmik-synchro
-// @version      1.2.0
+// @version      1.2.1
 // @description  Download your NIKKE roster, gear, cubes and progress from blablalink as JSON.
 // @match        https://www.blablalink.com/*
 // @grant        none
@@ -27,7 +27,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.2.0';
+  const VERSION = '1.2.1';
   const API = 'https://api.blablalink.com/api/game/proxy/Game/';
   const PLAYER_INFO_URL = 'https://api.blablalink.com/api/ugc/direct/standalonesite/User/GetUserGamePlayerInfo';
 
@@ -271,7 +271,9 @@
   }
 
   function download(obj) {
-    const stamp = obj.exported_at.replace(/[:]/g, '').replace(/\..*/, '');
+    /* Local time, e.g. 2026-11-28_15-38 */
+    const at = new Date(obj.exported_at);
+    const stamp = new Date(at - at.getTimezoneOffset() * 60000).toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
     const name = `nikke-raw-${obj.server.name}-${stamp}.json`;
     const url = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: name });

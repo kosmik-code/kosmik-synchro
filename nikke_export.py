@@ -5,11 +5,12 @@ Usage:
     python nikke_export.py path/to/raw.json
     python nikke_export.py raw.json --out exports --offline
 
-Writes, next to each other in the output folder:
-    account.json   normalized data (one object per Nikke, plus profile/outpost)
-    account.md     readable summary to paste into an LLM or planning tool
-    roster.csv     one row per Nikke, for spreadsheets
-    gear.csv       one row per equipped gear piece, with each Overload line
+Writes, next to each other in the output folder, with the export's local date
+and time at the end of each name (e.g. nikke-report-2026-11-28_15-38.md):
+    nikke-account-*.json   normalized data (one object per Nikke, plus profile/outpost)
+    nikke-report-*.md      readable summary to paste into an LLM or planning tool
+    nikke-roster-*.csv     one row per Nikke, for spreadsheets
+    nikke-gear-*.csv       one row per equipped gear piece, with each Overload line
 
 Optional my-cubes.json next to this script sets levels for cubes that no Nikke
 has equipped (blablalink can't see those), e.g. {"Healing": 3, "Piercing": 1}.
@@ -26,6 +27,7 @@ import json
 import sys
 import re
 import urllib.request
+from datetime import datetime
 from pathlib import Path
 
 import nikke_stats
@@ -703,6 +705,15 @@ def find_latest() -> Path | None:
     return max(candidates, key=lambda p: p.stat().st_mtime, default=None)
 
 
+def export_stamp(acc: dict) -> str:
+    """When the data was exported, in local time. Same format as the web page's file names."""
+    try:
+        at = datetime.fromisoformat(acc["exported_at"].replace("Z", "+00:00")).astimezone()
+    except (AttributeError, ValueError):  # missing or unreadable date
+        at = datetime.now()
+    return at.strftime("%Y-%m-%d_%H-%M")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("raw", nargs="?", type=Path, help="raw export from the browser script")
@@ -728,14 +739,15 @@ def main(argv=None) -> int:
     acc = normalize(raw, nikkes, stages, load_manual_cubes(), tables, load_manual_inventory())
 
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "account.json").write_text(json.dumps(acc, indent=2, ensure_ascii=False), encoding="utf-8")
-    write_markdown(acc, args.out / "account.md")
-    write_csv(acc, args.out / "roster.csv")
-    write_gear_csv(acc, args.out / "gear.csv")
+    stamp = export_stamp(acc)
+    (args.out / f"nikke-account-{stamp}.json").write_text(json.dumps(acc, indent=2, ensure_ascii=False), encoding="utf-8")
+    write_markdown(acc, args.out / f"nikke-report-{stamp}.md")
+    write_csv(acc, args.out / f"nikke-roster-{stamp}.csv")
+    write_gear_csv(acc, args.out / f"nikke-gear-{stamp}.csv")
 
     unknown = [n["name_code"] for n in acc["roster"] if n["name"].startswith("Unknown")]
     print(f"Read {raw_path}")
-    print(f"{len(acc['roster'])} Nikkes -> {args.out / 'account.json'}, account.md, roster.csv, gear.csv")
+    print(f"{len(acc['roster'])} Nikkes -> report, account, roster and gear files ending in {stamp} in {args.out}")
     off = [n for n in acc["roster"] if n["combat_power_calculated"] is not None
            and abs(n["combat_power_calculated"] - (n["combat_power"] or 0)) > max(2, (n["combat_power"] or 0) * 0.001)]
     if off:
