@@ -167,7 +167,7 @@ for (const btn of document.querySelectorAll('[data-save]')) {
   });
 }
 
-// For browsers that block the clipboard API on pages opened from disk.
+// Browsers have no clipboard API on plain http:// pages, such as a home server.
 function copyFallback(text) {
   const box = Object.assign(document.createElement('textarea'), { value: text });
   document.body.append(box);
@@ -179,7 +179,7 @@ function copyFallback(text) {
 
 $('copy').addEventListener('click', async () => {
   const text = toMarkdown(account);
-  const copied = await navigator.clipboard.writeText(text).then(() => true, () => copyFallback(text));
+  const copied = await (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(() => true, () => copyFallback(text));
   $('copy').textContent = copied ? 'Copied' : "Couldn't copy. Use Save report";
   setTimeout(() => { $('copy').textContent = 'Copy for AI'; }, 2500);
 });
