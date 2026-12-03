@@ -1,87 +1,70 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+# Kosmik Synchro
 
-# nikke-export
+**Your NIKKE account, ready for an AI to look at.**
 
-Export your NIKKE account from [blablalink](https://www.blablalink.com): roster, levels, limit breaks, skills, Overload gear lines, Harmony Cubes, dolls, bond, combat power, campaign progress, Synchro Device level and Recycling Room research. The output is clean JSON, a CSV, and a Markdown summary you can paste into an LLM or a team-building tool.
+Kosmik Synchro turns your account into a report you can paste into ChatGPT or Claude to ask who to invest in and which teams to run. It covers your Nikkes, skills, gear with every Overload line, cubes, dolls, resources and progress. It also saves spreadsheets and clean JSON for your own tools.
 
-## How it works
+![Kosmik Synchro with a sample account open](docs/report.png)
 
-blablalink only answers API calls that come from its own pages, with your login cookies attached. So the export runs in two steps:
+- **Nothing to install.** One web page and one bookmark.
+- **Real numbers.** HP, ATK, DEF and CP are worked out the way the game does, and checked against your in-game CP.
+- **Knows what upgrades cost.** Add your skill materials and the report says which skill upgrades you can afford.
+- **Private.** Your file is read in your browser and never uploaded. The page only downloads public game data.
 
-1. **In the browser:** [`exporter/nikke-export.user.js`](exporter/nikke-export.user.js) runs on blablalink.com and calls the same endpoints the site's profile page uses (`GetUserCharacters`, `GetUserCharacterDetails`, `GetUserProfileBasicInfo`, `GetUserProfileOutpostInfo`). It downloads a raw `nikke-raw-<server>-<time>.json`. It never reads your cookies and sends nothing anywhere except api.blablalink.com.
-2. **On your PC:** [the tool's page](index.html) adds names, elements, classes, bursts and stage names from blablalink's public game data, decodes gear lines, and gives you the clean files. [`nikke_export.py`](nikke_export.py) does the same from the command line, using only the Python standard library.
+The page is in Spanish or English and comes in three looks (Studio, Daylight, Pixel), shared with [Kosmik Voice](https://github.com/kosmik-code/kosmik-voice), [Kosmik Layouts](https://github.com/kosmik-code/kosmik-layouts) and [Kosmik Stagehand](https://github.com/kosmik-code/kosmik-stagehand).
 
-## Usage
+## What you need
 
-Open **https://kosmik-code.github.io/nikke-export/** and follow the steps on the page. Nothing to install.
+- A NIKKE account linked on [blablalink](https://www.blablalink.com), the game's official community site.
+- A desktop browser with a bookmarks bar.
 
-1. Drag the **Export NIKKE** button to your bookmarks bar. You only do this once.
-2. Log in at https://www.blablalink.com with your NIKKE account linked, and click the bookmark there. A `nikke-raw-*.json` file downloads.
-3. Drop that file on the page. Then press **Copy for AI**, or save the report, spreadsheets or JSON.
+## Use it
 
-The page also has an optional form for materials and unequipped cube levels, which blablalink can't see. It remembers what you enter in that browser. You can also drop a `{"Skill Manual I": 120, "Piercing": 1}` file on the page to fill it in. Your export is processed on your computer; the page only downloads public game data. You can also download `index.html` and open it from disk; it still needs internet for the game data.
+Open **https://kosmik-code.github.io/kosmik-synchro/**, or download `index.html` and double-click it.
 
-> **Keep DevTools closed on blablalink.** The site freezes itself with `debugger` pauses while DevTools is open, and the export stalls with it.
+1. **Save the bookmark.** Drag the *Synchro export* button to your bookmarks bar. You only do this once.
+2. **Get your data.** Log in to blablalink and click the bookmark there. A `nikke-raw-….json` file downloads.
+3. **Open the file.** Drop it on the page and press **Copy for AI**.
 
-After changing anything in `exporter/` or `web/`, rebuild the page with `node tools/build.mjs`.
+> **Keep the browser's developer tools closed on blablalink.** The site freezes itself while they're open, and the export stalls with it.
 
-### Other ways to run it
+If you'd rather not use a bookmark, install `exporter/nikke-export.user.js` in Tampermonkey or Violentmonkey.
 
-**Userscript:** install [Tampermonkey](https://www.tampermonkey.net/) or Violentmonkey, create a new script, and paste in `exporter/nikke-export.user.js`. A pink **Export NIKKE** button appears at the bottom-right of blablalink pages.
+### Materials and cubes
 
-**Python instead of the page:** `nikke_export.py` writes the same report from the same file. `node tests/compare.mjs [raw.json]` checks that both give identical output.
+blablalink can't see your inventory or cubes nobody has equipped. Type them on the page, or drop a file like `{"Skill Manual I": 120, "Piercing": 1}` on it.
+
+## Good to know
+
+- The bookmark makes the same read-only requests as your blablalink profile page, using the login you already have. It never reads your cookies.
+- These requests are undocumented, so a blablalink update can break the export.
+- Not available from blablalink: item inventory, locked Overload lines, unused gear, and arena or raid results.
+- Cube levels are account-wide, so one equipped copy is enough to know its level.
+
+## Development
+
+| Path | Role |
+|---|---|
+| `exporter/nikke-export.user.js` | The bookmark: collects the data on blablalink |
+| `web/formatter.js` | Turns that data into the report, spreadsheets and JSON |
+| `web/page.*`, `web/style.css`, `web/i18n.js` | The page and its text |
+| `web/kosmik-ui.*` | Shared with the other Kosmik apps; keep all copies identical |
+| `tools/build.mjs` | Builds `index.html` from the files above |
+| `nikke_export.py`, `nikke_stats.py` | The same report from the command line |
+| `tests/compare.mjs` | Checks that the page and the Python script give identical output |
 
 ```sh
-python nikke_export.py                       # picks the newest nikke-raw-*.json from ./exports or ~/Downloads
-python nikke_export.py path/to/nikke-raw-global-....json
+node tools/build.mjs            # after any change in exporter/, web/ or assets/
+python nikke_export.py          # newest nikke-raw-*.json in ./exports or Downloads -> exports/
+node tests/compare.mjs          # needs the game data that nikke_export.py caches
 ```
 
-The files go to `exports/`, which git ignores:
+The Python script reads optional `my-inventory.json` and `my-cubes.json` files next to it, in the same format as above. `--offline` uses only cached game data, and `--no-stats` skips HP/ATK/DEF.
 
-| File | What it's for |
-|---|---|
-| `account.json` | Full normalized data: one entry per Nikke with gear per slot, per-line Overload stats and totals, cube, doll, skills and limit break, plus profile and outpost. Unrecognized fields are kept under `extra`, and the full profile and outpost responses under `raw`. |
-| `account.md` | Readable roster table sorted by combat power, plus the list of SSRs you don't own. Paste this into an LLM and ask for team or investment advice. |
-| `roster.csv` | The same roster for spreadsheets. |
-| `gear.csv` | One row per equipped gear piece: tier (T9/Overload), class, enhancement level, manufacturer bonus, and each Overload line with its value and roll tier (T1–T15). |
-
-`account.md` also has a **Harmony Cubes** table and a **Gear by piece** table. Cube level is account-wide, so any cube equipped on a Nikke (PvE or arena) shows its real level. blablalink can't see cubes nobody has equipped, so you can set those yourself in a `my-cubes.json` next to the script (git-ignored):
-
-```json
-{ "Endurance": 2, "Piercing": 1 }
-```
-
-`--offline` reuses cached game data from `data/cache/` without downloading it again.
-
-### Resources and inventory
-
-The **Resources** section comes from your blablalink profile: gems (paid + free), credits, battle data sets, core dust, recruit vouchers and mileage tickets. blablalink doesn't share item inventory. To include skill manuals, burst manuals, custom modules, manufacturer arms or doll kits, write them in a `my-inventory.json` next to the script (git-ignored), with any names you like:
-
-```json
-{ "Skill Manual I": 120, "Skill Manual II": 60, "Skill Manual III": 25, "Code Manual Selection Box": 3,
-  "Custom Module": 40, "Manufacturer Arms (Elysion)": 12, "Mid-Quality Mold": 30 }
-```
-
-They show up in `account.md` next to the blablalink values, marked as coming from your file.
-
-Use the game's item names for skill materials: `Skill Manual I/II/III`, `Burst Manual I/II/III`, and the Code Manuals `H.S.T.A.` (Fire), `P.S.I.D.` (Water), `A.N.M.I.` (Wind), `Z.E.U.S.` (Electric), `D.M.T.R.` (Iron), e.g. `"H.S.T.A. Code Manual": 552`. With those filled in, the **Skill upgrade costs** section shows, for every leveled Nikke, the materials for its next skill level and for skill 10, and whether you can afford each one. Costs come from the game's own tables. The quickest way to fill the file is a screenshot of your in-game inventory: give it to Claude and ask it to update `my-inventory.json`.
-
-### Calculated stats
-
-blablalink's API doesn't return HP/ATK/DEF. Its Nikke page calculates them in the browser from public game tables, and [`nikke_stats.py`](nikke_stats.py) does the same calculation: level stats, limit break and core, Recycling Room research, bond, gear (manufacturer bonus and enhancement level), cube, and doll or treasure. As a check, it recomputes each Nikke's CP from those stats and compares it with the CP the game reports. On a real account, about 97% matched exactly and the rest were off by 1. If a Nikke is off by more than that, the script warns you. The first run downloads about 10 MB of tables into `data/cache/tables/`. `--no-stats` skips this.
-
-### Dolls and treasures
-
-Treasures (SSR favorite items) are stored 0-based by blablalink: API level 2 is **Phase 3**, the max. The export shows the in-game value (`level`, `max_level`, `maxed`) and keeps the raw value as `api_level`. Doll levels are shown as is (0–15).
-
-## Limitations
-
-- blablalink only exposes what's on your profile. Your **item inventory isn't included**: unequipped cubes, skill materials and unused Overload gear.
-- Cube levels are only known for cubes equipped on at least one Nikke. Enter the rest on the page, or in `my-cubes.json` for the Python script.
-- The endpoints are undocumented and can change. If something comes back empty, check the console for the `[nikke-export]` messages.
+**Data notes.** blablalink stores treasure levels from 0, so API level 2 is Phase 3, the maximum; the JSON has both. HP, ATK and DEF combine level, limit break, core, research, bond, gear, cube and doll, as blablalink's own page does. On a real account, recalculated CP matched the game exactly for about 97% of Nikkes and was off by 1 for the rest.
 
 ## Credits
 
-Unofficial fan tool, not affiliated with SHIFT UP or Level Infinite.
+The endpoints were found by reading [ExiaInvasion](https://github.com/IsolateOB/ExiaInvasion) and [nikke-battle-simulator](https://github.com/FlyingSB/nikke-battle-simulator). The code here was written separately.
 
-The endpoints were found by reading [ExiaInvasion](https://github.com/IsolateOB/ExiaInvasion) and [nikke-battle-simulator](https://github.com/FlyingSB/nikke-battle-simulator). This repo's code was written separately.
+Kosmik Synchro is an unofficial fan tool. It isn't affiliated with or endorsed by SHIFT UP or Level Infinite, and includes no game art. NIKKE and its names belong to their owners.

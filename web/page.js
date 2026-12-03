@@ -1,12 +1,9 @@
-// Page behaviour for index.html. tools/build.mjs puts this after formatter.js.
+// Page behaviour for index.html. tools/build.mjs puts this after formatter.js and i18n.js.
 
 const $ = (id) => document.getElementById(id);
-const MATERIALS = [
-  'Skill Manual I', 'Skill Manual II', 'Skill Manual III',
-  'Burst Manual I', 'Burst Manual II', 'Burst Manual III',
-  'H.S.T.A. Code Manual', 'P.S.I.D. Code Manual', 'A.N.M.I. Code Manual', 'Z.E.U.S. Code Manual', 'D.M.T.R. Code Manual',
-];
-const MATERIAL_HINT = {
+const MATERIALS = {
+  'Skill Manual I': null, 'Skill Manual II': null, 'Skill Manual III': null,
+  'Burst Manual I': null, 'Burst Manual II': null, 'Burst Manual III': null,
   'H.S.T.A. Code Manual': 'Fire', 'P.S.I.D. Code Manual': 'Water', 'A.N.M.I. Code Manual': 'Wind',
   'Z.E.U.S. Code Manual': 'Electric', 'D.M.T.R. Code Manual': 'Iron',
 };
@@ -17,9 +14,26 @@ let account = null;
 let manual = { inventory: {}, cubes: {} };
 try { manual = { ...manual, ...JSON.parse(localStorage.getItem('nikke-export-manual') || '{}') }; } catch { /* storage blocked */ }
 
-function status(text, isError = false) {
-  $('status').textContent = text;
-  $('status').classList.toggle('error', isError);
+// ---------------------------------------------------------------- messages
+
+function notice(text, tone) {
+  $('notice').hidden = !text;
+  $('notice').textContent = text;
+  $('notice').className = tone === 'bad' ? 'errors' : 'notice';
+}
+
+let toastTimer;
+function toast(text, tone = 'ok') {
+  $('toast').textContent = text;
+  $('toast').className = `toast tone-${tone}`;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 4000);
+}
+
+function showSteps(show) {
+  $('steps').hidden = !show;
+  $('steps-toggle').setAttribute('aria-expanded', show);
 }
 
 // ---------------------------------------------------------------- loading
@@ -42,48 +56,53 @@ async function open(file) {
   const turn = ++latest;
   let json;
   try {
-    json = JSON.parse((await file.text()).replace(/^﻿/, ''));
+    json = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
   } catch {
-    return status(`${file.name} isn't a file this page can read. Choose the nikke-raw-…json file from step 1.`, true);
+    return notice(t('load.unreadable', { name: file.name }), 'bad');
   }
   if (json?.format !== 'nikke-export/raw') {
-    if (importManual(json)) return status('Added the amounts from that file to your materials.');
-    return status(`${file.name} isn't an export from step 1. Choose the file that starts with nikke-raw.`, true);
+    if (!importManual(json)) return notice(t('load.wrong', { name: file.name }), 'bad');
+    notice('');
+    return toast(t('items.added'));
   }
-  status('Downloading game data…');
+  notice(t('load.start'));
+  let loaded;
   try {
-    const loaded = await loadGameData(json, getJson, (done, total) => {
-      if (turn === latest) status(`Downloading game data… ${done} of ${total}`);
+    loaded = await loadGameData(json, getJson, (done, total) => {
+      if (turn === latest) notice(t('load.progress', { done, total }));
     });
-    if (turn !== latest) return; // another file was opened meanwhile
-    raw = json;
-    data = loaded;
   } catch {
-    if (turn === latest) status("Couldn't download the game data. Check your internet connection and open the file again.", true);
+    if (turn === latest) notice(t('load.offline'), 'bad');
     return;
   }
+  if (turn !== latest) return; // another file was opened meanwhile
+  raw = json;
+  data = loaded;
+  notice(data.failed.length ? t('load.partial', { n: data.failed.length }) : '');
+  $('drop').hidden = true;
+  $('result').hidden = false;
+  showSteps(false);
   render();
-  if (data.failed.length) {
-    status(`Some game data didn't download (${data.failed.length} files), so a few stats are missing. Open the file again to retry.`, true);
-  } else {
-    status(`Loaded ${file.name}`);
-  }
-  $('result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
 function render() {
+  if (!raw) {
+    $('account').firstElementChild.textContent = t('account.none');
+    return;
+  }
   account = normalize(raw, data, manual);
-  const p = account.profile;
+  const { profile, outpost, server, roster } = account;
+  $('account').className = 'pill tone-ok';
+  $('account').firstElementChild.textContent = [profile.nickname, server?.label].filter(Boolean).join(' · ');
   $('summary').textContent = [
-    p.nickname && `${p.nickname} (${account.server?.label || '?'})`,
-    `${account.roster.length} Nikkes`,
-    account.outpost.synchro_level && `Synchro level ${account.outpost.synchro_level}`,
-    p.campaign_normal && `Campaign ${p.campaign_normal}`,
+    t('roster.count', { n: roster.length }),
+    outpost.synchro_level && t('roster.synchro', { n: outpost.synchro_level }),
+    profile.campaign_normal && t('roster.campaign', { n: profile.campaign_normal }),
   ].filter(Boolean).join(' · ');
-  $('roster').replaceChildren(...account.roster.map((n) => {
+  $('roster').replaceChildren(...roster.map((n) => {
     const tr = document.createElement('tr');
     const cells = [n.name, n.element, n.burst, n.level, limitBreakLabel(n.limit_break),
-      `${n.skills.s1}/${n.skills.s2}/${n.skills.burst}`, n.combat_power?.toLocaleString('en')];
+      `${n.skills.s1}/${n.skills.s2}/${n.skills.burst}`, n.combat_power?.toLocaleString(getLanguage())];
     cells.forEach((text, i) => {
       const td = document.createElement('td');
       td.textContent = text ?? '-';
@@ -92,8 +111,6 @@ function render() {
     });
     return tr;
   }));
-  $('result').hidden = false;
-  $('manual').hidden = false;
   renderManual();
 }
 
@@ -119,10 +136,9 @@ function saveManual() {
 }
 
 function renderManual() {
-  $('items').replaceChildren(...MATERIALS.map((name) =>
-    numberField(MATERIAL_HINT[name] ? `${name} (${MATERIAL_HINT[name]})` : name, manual.inventory[name],
-      (v) => set('inventory', name, v))));
-  $('other').value = Object.entries(manual.inventory).filter(([k]) => !MATERIALS.includes(k))
+  $('items').replaceChildren(...Object.entries(MATERIALS).map(([name, element]) =>
+    numberField(element ? `${name} (${t(`el.${element}`)})` : name, manual.inventory[name], (v) => set('inventory', name, v))));
+  $('other').value = Object.entries(manual.inventory).filter(([k]) => !(k in MATERIALS))
     .map(([k, v]) => `${k}: ${v}`).join('\n');
   const unseen = account.cubes.filter((c) => c.level_source !== 'equipped');
   $('cube-box').hidden = !unseen.length;
@@ -131,7 +147,7 @@ function renderManual() {
 }
 
 $('other').addEventListener('input', () => {
-  const kept = Object.entries(manual.inventory).filter(([k]) => MATERIALS.includes(k));
+  const kept = Object.entries(manual.inventory).filter(([k]) => k in MATERIALS);
   const typed = $('other').value.split('\n').map((line) => line.match(/^\s*(.+?)\s*[:=]\s*([\d.,\s]+)$/))
     .filter(Boolean).map(([, name, n]) => [name, Number(n.replace(/\D/g, ''))]);
   manual.inventory = Object.fromEntries([...kept, ...typed]);
@@ -154,8 +170,8 @@ function importManual(json) {
 
 const FILES = {
   md: ['nikke-report.md', 'text/markdown', toMarkdown],
-  roster: ['nikke-roster.csv', 'text/csv', (a) => '﻿' + toRosterCsv(a)], // the BOM makes Excel read UTF-8
-  gear: ['nikke-gear.csv', 'text/csv', (a) => '﻿' + toGearCsv(a)],
+  roster: ['nikke-roster.csv', 'text/csv', (a) => '\uFEFF' + toRosterCsv(a)], // the BOM makes Excel read UTF-8
+  gear: ['nikke-gear.csv', 'text/csv', (a) => '\uFEFF' + toGearCsv(a)],
   json: ['nikke-account.json', 'application/json', (a) => JSON.stringify(a, null, 2)],
 };
 for (const btn of document.querySelectorAll('[data-save]')) {
@@ -180,8 +196,7 @@ function copyFallback(text) {
 $('copy').addEventListener('click', async () => {
   const text = toMarkdown(account);
   const copied = await (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(() => true, () => copyFallback(text));
-  $('copy').textContent = copied ? 'Copied' : "Couldn't copy. Use Save report";
-  setTimeout(() => { $('copy').textContent = 'Copy for AI'; }, 2500);
+  toast(t(copied ? 'report.copied' : 'report.copyFailed'), copied ? 'ok' : 'bad');
 });
 
 // ---------------------------------------------------------------- opening files
@@ -191,16 +206,40 @@ $('file').addEventListener('change', () => {
   if (file) open(file);
   $('file').value = ''; // so choosing the same file again works
 });
+$('another').addEventListener('click', () => $('file').click());
 // Accept drops anywhere, so a near miss doesn't navigate away to the file.
-addEventListener('dragover', (e) => { e.preventDefault(); $('drop').classList.add('over'); });
-addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+const dropping = (on) => document.body.classList.toggle('dropping', on);
+addEventListener('dragover', (e) => { e.preventDefault(); dropping(e.dataTransfer.types.includes('Files')); });
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) dropping(false); });
 addEventListener('drop', (e) => {
   e.preventDefault();
-  $('drop').classList.remove('over');
+  dropping(false);
   const [file] = e.dataTransfer.files;
   if (file) open(file);
 });
 $('bookmarklet').addEventListener('click', (e) => {
   e.preventDefault();
-  $('drag-hint').textContent = "Don't click it here. Drag it to your bookmarks bar (Ctrl+Shift+B shows the bar), then click it on blablalink.com.";
+  toast(t('steps.dragMe'), 'warn');
 });
+$('steps-toggle').addEventListener('click', () => showSteps($('steps').hidden));
+
+// ---------------------------------------------------------------- language
+
+function applyLanguage(next, remember) {
+  setLanguage(next, remember);
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-attr]')) {
+    for (const pair of el.dataset.i18nAttr.split(';')) {
+      const [attr, key] = pair.split(':');
+      el.setAttribute(attr, t(key));
+    }
+  }
+  for (const btn of document.querySelectorAll('[data-lang]')) {
+    btn.classList.toggle('active', btn.dataset.lang === next);
+    btn.setAttribute('aria-pressed', btn.dataset.lang === next);
+    btn.onclick = () => applyLanguage(btn.dataset.lang, true);
+  }
+  KosmikUI.mountLooks($('looks'), Object.fromEntries(KosmikUI.looks.map((name) => [name, t(`look.${name}`)])));
+  render();
+}
+applyLanguage(initialLanguage());

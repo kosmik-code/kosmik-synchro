@@ -1,4 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#db2777"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">NE</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Kosmik Synchro: rank stripes (amber) and the next level up (teal). -->
+  <rect x="32" y="32" width="960" height="960" rx="220" fill="#1b1b23"/>
+  <g fill="none" stroke-width="96" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M262 396 L512 246 L762 396" stroke="#5ec8b3"/>
+    <path d="M262 586 L512 436 L762 586" stroke="#f3b562"/>
+    <path d="M262 776 L512 626 L762 776" stroke="#f3b562"/>
+  </g>
 </svg>

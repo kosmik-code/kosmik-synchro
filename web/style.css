@@ -1,0 +1,87 @@
+/* Kosmik Synchro: page layout and the parts only this page has. Colours, type, frames and controls come from
+   kosmik-ui.css (shared with the other Kosmik apps). Use its tokens only, so every look works. */
+
+.bar { flex-wrap: wrap; gap: 10px 14px; }
+#account { margin-left: auto; min-width: 0; max-width: 320px; }
+#steps-toggle[aria-expanded="true"] { color: var(--muted); }
+
+main, .steps-bar, #notice, footer.hint { width: calc(100% - 32px); max-width: 1408px; margin: 16px auto 0; }
+
+/* Links that act as buttons (the shared file only styles <button>). */
+.btn {
+  --edge: var(--text); --hair: var(--line-strong); --depth: var(--key); --shadow: 3px 3px 0 var(--b) rgba(0, 0, 0, 0.5);
+  flex: none; padding: 6px 13px; font: 600 13px/1.25 var(--font); color: var(--text); background: var(--raised); text-decoration: none; white-space: nowrap;
+}
+.btn:hover { background: color-mix(in srgb, var(--raised) 80%, var(--text)); }
+.btn.primary { --edge: var(--accent); --hair: var(--accent); background: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: color-mix(in srgb, var(--accent) 85%, #fff); }
+:root[data-ui="pixel"] .btn { font: 700 13px var(--mono); margin: 2px; padding: 5px 12px; }
+.drag { cursor: grab; }
+/* Grip dots: this one is meant to be dragged. */
+.drag::before {
+  content: ""; display: inline-block; width: 8px; height: 12px; margin-right: 8px; vertical-align: -2px; opacity: 0.65;
+  background: radial-gradient(circle, currentColor 1.2px, transparent 1.5px) 0 0 / 4px 4px;
+}
+
+/* ---------- first steps (same pattern as Kosmik Voice) ---------- */
+.steps-bar { --edge: var(--select); --shadow: none; --hair: var(--line); padding: 12px 14px; background: var(--surface); }
+.steps-bar h2 { margin-bottom: 10px; }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.checklist li { display: flex; align-items: center; gap: 10px; padding: 9px 10px; background: var(--sunken); border-radius: var(--radius); min-width: 0; }
+.check-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.check-text .hint { margin: 0; }
+.check-mark {
+  flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%;
+  font: 700 12.5px var(--mono); color: var(--accent-text); box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+:root[data-ui="pixel"] .check-mark { border-radius: 0; box-shadow: inset 0 0 0 2px var(--accent); }
+@media (max-width: 1080px) { .checklist { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .checklist li { flex-wrap: wrap; } .check-text { flex-basis: 70%; } .checklist .btn { margin-left: 36px; } }
+
+/* ---------- opening a file ---------- */
+#drop {
+  display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 260px; padding: 24px; text-align: center; cursor: pointer;
+  border: 2px dashed var(--line-strong); border-radius: var(--radius); background: var(--sunken);
+}
+#drop strong { font-size: 17px; }
+#drop:hover, #drop:focus-within, .dropping #drop { border-color: var(--select); }
+/* With a report open there's no drop area, so the whole window lights up instead. */
+.dropping::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; box-shadow: inset 0 0 0 4px var(--select); }
+
+/* ---------- report ---------- */
+.layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+.col { display: grid; gap: 16px; min-width: 0; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .layout > .col { display: contents; }
+  .layout > .col > :first-child { order: -1; }
+}
+.row-between { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.row-between > * { margin: 0 !important; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.card h3 { margin: 16px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.actions + .hint { margin-top: 10px; }
+/* The roster stays in view while the longer right column scrolls. */
+@media (min-width: 901px) { .layout > .card { position: sticky; top: 16px; } }
+.table { max-height: calc(100vh - 86px); overflow: auto; margin: 0 -16px -14px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 8px 12px; text-align: left; white-space: nowrap; border-top: 1px solid var(--line); }
+th:first-child, td:first-child { padding-left: 16px; }
+th:last-child, td:last-child { padding-right: 16px; }
+th { position: sticky; top: 0; background: var(--surface); box-shadow: inset 0 -1px 0 var(--line); border-top: 0; font: 600 12.5px var(--font); color: var(--muted); }
+td:first-child { font-weight: 600; }
+th.num, td.num { text-align: right; }
+
+.fields { display: grid; gap: 6px; margin-top: 12px; }
+.fields label { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: center; gap: 10px; }
+.other { display: grid; gap: 5px; margin-top: 14px; }
+textarea {
+  width: 100%; min-height: 64px; padding: 6px 10px; border: 0; border-radius: var(--radius-sm); resize: vertical;
+  font: 13px/1.4 var(--mono); color: var(--text); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line);
+}
+textarea:focus { outline: none; box-shadow: inset 0 0 0 1px var(--select), 0 0 0 3px color-mix(in srgb, var(--select) 22%, transparent); }
+:root[data-ui="pixel"] textarea { box-shadow: inset 0 0 0 2px var(--raised); }
+:root[data-ui="pixel"] textarea:focus { box-shadow: inset 0 0 0 2px var(--select); }
+
+footer.hint { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-bottom: 28px; }
+footer span { margin-right: auto; }

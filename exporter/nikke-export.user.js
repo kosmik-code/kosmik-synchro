@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         NIKKE account exporter (blablalink)
-// @namespace    nikke-export
-// @version      1.1.0
+// @name         Kosmik Synchro export
+// @namespace    kosmik-synchro
+// @version      1.2.0
 // @description  Download your NIKKE roster, gear, cubes and progress from blablalink as JSON.
 // @match        https://www.blablalink.com/*
 // @grant        none
@@ -10,13 +10,13 @@
 //
 // Ways to use this file (keep DevTools CLOSED: blablalink freezes itself with
 // `debugger` pauses while DevTools is open):
-//   1. Bookmarklet: open the tool's page (index.html) and drag the Export NIKKE button to your
+//   1. Bookmarklet: open the tool's page (index.html) and drag the Synchro export button to your
 //      bookmarks bar. Click it on any blablalink.com page while logged in.
-//   2. Install it in Tampermonkey/Violentmonkey. An "Export NIKKE" button appears
+//   2. Install it in Tampermonkey/Violentmonkey. A "Synchro export" button appears
 //      at the bottom-right of every blablalink page.
 //   3. Console paste works too, but only after Ctrl+F8 (Deactivate breakpoints)
 //      in the DevTools Sources panel.
-// Progress shows on the pink button at the bottom-right of the page.
+// Progress shows on the button at the bottom-right of the page.
 //
 // What it does: it calls the same api.blablalink.com endpoints that the site
 // itself uses for your profile page. Your login cookies are HttpOnly and are
@@ -27,7 +27,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
   const API = 'https://api.blablalink.com/api/game/proxy/Game/';
   const PLAYER_INFO_URL = 'https://api.blablalink.com/api/ugc/direct/standalonesite/User/GetUserGamePlayerInfo';
 
@@ -45,7 +45,7 @@
   const DETAILS_CHUNK = 50;
   const REQUEST_TIMEOUT_MS = 20000;
 
-  const log = (...a) => console.log('%c[nikke-export]', 'color:#db2777;font-weight:bold', ...a);
+  const log = (...a) => console.log('%c[kosmik-synchro]', 'color:#f3b562;font-weight:bold', ...a);
 
   function readCookie(name) {
     const m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
@@ -307,9 +307,9 @@
     if (btn) return btn;
     btn = document.createElement('button');
     btn.id = 'nikke-export-btn';
-    btn.textContent = 'Export NIKKE';
+    btn.textContent = 'Synchro export';
     btn.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483647;padding:10px 14px;'
-      + 'border:0;border-radius:8px;background:#db2777;color:#fff;font:600 13px system-ui,sans-serif;'
+      + 'border:1px solid #f3b562;border-radius:6px;background:#1b1b23;color:#ecebf2;font:600 13px "Segoe UI",system-ui,sans-serif;'
       + 'box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer;max-width:360px;text-align:left;'
       + 'white-space:pre-wrap;word-break:break-word';
     btn.addEventListener('click', () => start(btn));

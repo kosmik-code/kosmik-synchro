@@ -1,104 +1,120 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NIKKE Export</title>
-<link rel="icon" href="__ICON__">
-<style>
-  :root { color-scheme: light dark; --bg: #f6f6f8; --card: #fff; --text: #1d1f27; --muted: #5d6270; --line: #d9dbe3; --accent: #c01f68; --error: #b3261e; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #15161b; --card: #1f2128; --text: #ecedf2; --muted: #a3a8b8; --line: #3a3d49; --accent: #d12e78; --error: #ff8a80; }
-  }
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
-  main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
-  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 4px; }
-  h2 { font-size: 20px; margin: 0 0 12px; }
-  p { margin: 0 0 12px; }
-  .muted { color: var(--muted); }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-top: 20px; }
-  ol { margin: 0; padding-left: 22px; }
-  li + li { margin-top: 10px; }
-  button, .btn { display: inline-block; font: inherit; font-weight: 600; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text); text-decoration: none; cursor: pointer; }
-  .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .drag { cursor: grab; }
-  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  #drop { display: block; border: 2px dashed var(--line); border-radius: 10px; padding: 32px 16px; text-align: center; cursor: pointer; }
-  #drop.over, #drop:hover, #drop:focus-within { border-color: var(--accent); }
-  #file { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  #status { margin: 12px 0 0; }
-  #status:empty { display: none; }
-  #status.error { color: var(--error); }
-  .table { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: 16px; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; }
-  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  th { position: sticky; top: 0; background: var(--card); }
-  .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 20px; margin-bottom: 16px; }
-  .grid label { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
-  input[type=number] { width: 88px; }
-  input[type=number], textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
-  textarea { width: 100%; min-height: 84px; display: block; margin-top: 4px; }
-  h3 { font-size: 16px; margin: 0 0 8px; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kosmik Synchro</title>
+  <meta name="description" content="Turn your NIKKE account into a report for an AI, a spreadsheet or your own tools. Unofficial, free, and your data stays on your computer.">
+  <link rel="icon" href="__ICON__">
+  <script>__UI_JS__</script>
+  <style>__CSS__</style>
 </head>
 <body>
-<main>
-  <h1>NIKKE Export</h1>
-  <p class="muted">Get your Nikkes, gear, cubes and progress as a report you can give to an AI. Your file stays on this computer.</p>
+  <!-- Static text is English until page.js applies the chosen language (data-i18n = text, data-i18n-attr = attr:key;...). -->
+  <header class="bar">
+    <h1 class="brand"><span class="brand-mark" aria-hidden="true"></span>Kosmik<span>Synchro</span></h1>
+    <button type="button" class="small" id="steps-toggle" aria-expanded="true" aria-controls="steps" data-i18n="steps.title">First steps</button>
+    <span id="account" class="pill"><span class="pill-text"></span></span>
+    <details class="k-menu">
+      <summary aria-label="Look and language" title="Look and language" data-i18n-attr="aria-label:html.appearance;title:html.appearance">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 0 0 14z" fill="currentColor"/></svg>
+      </summary>
+      <div class="k-menu-panel">
+        <div class="k-menu-group"><span data-i18n="look.title">Look</span><div id="looks"></div></div>
+        <div class="k-menu-group">
+          <span data-i18n="lang.group">Language</span>
+          <div id="lang-switch" class="seg" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.group">
+            <button type="button" data-lang="es" lang="es">Español</button>
+            <button type="button" data-lang="en" lang="en">English</button>
+          </div>
+        </div>
+      </div>
+    </details>
+  </header>
 
-  <section>
-    <h2>1. Download your data</h2>
-    <ol>
-      <li>Drag this button to your bookmarks bar: <a class="btn primary drag" id="bookmarklet" href="__BOOKMARKLET__">Export NIKKE</a><br>
-        <span class="muted" id="drag-hint">No bookmarks bar? Press Ctrl+Shift+B. You only need to do this once.</span></li>
-      <li>Open <a href="https://www.blablalink.com" target="_blank" rel="noopener">blablalink.com</a> and log in.</li>
-      <li>On that page, click the bookmark. A file named <b>nikke-raw-…json</b> downloads.</li>
+  <section id="steps" class="steps-bar" aria-labelledby="steps-title">
+    <h2 id="steps-title" data-i18n="steps.title">First steps</h2>
+    <ol class="checklist">
+      <li>
+        <span class="check-mark" aria-hidden="true">1</span>
+        <span class="check-text"><strong data-i18n="steps.save">Save the bookmark</strong><span class="hint" data-i18n="steps.saveHint">Drag the button to your bookmarks bar (Ctrl+Shift+B shows it). Only once.</span></span>
+        <a class="btn framed primary drag" id="bookmarklet" href="__BOOKMARKLET__">Synchro export</a>
+      </li>
+      <li>
+        <span class="check-mark" aria-hidden="true">2</span>
+        <span class="check-text"><strong data-i18n="steps.get">Get your data</strong><span class="hint" data-i18n="steps.getHint">Log in to blablalink and click the bookmark there. A file downloads.</span></span>
+        <a class="btn framed" href="https://www.blablalink.com" target="_blank" rel="noopener" data-i18n="steps.getGo">Open blablalink</a>
+      </li>
+      <li>
+        <span class="check-mark" aria-hidden="true">3</span>
+        <span class="check-text"><strong data-i18n="steps.open">Open the file</strong><span class="hint" data-i18n="steps.openHint">Drop it anywhere on this page. Its name starts with nikke-raw.</span></span>
+      </li>
     </ol>
   </section>
 
-  <section>
-    <h2>2. Open the file here</h2>
-    <label id="drop"><input type="file" id="file" accept=".json,application/json"><b>Drop the file here</b>, or click to choose it</label>
-    <p id="status" role="status"></p>
-  </section>
+  <p id="notice" class="notice" role="status" hidden></p>
 
-  <section id="result" hidden>
-    <h2>3. Use your report</h2>
-    <p id="summary"></p>
-    <div class="row">
-      <button class="primary" id="copy">Copy for AI</button>
-      <button data-save="md">Save report</button>
-      <button data-save="roster">Save roster (Excel)</button>
-      <button data-save="gear">Save gear (Excel)</button>
-      <button data-save="json">Save JSON</button>
-    </div>
-    <p class="muted" style="margin: 12px 0 0">Paste it into ChatGPT or Claude, then ask something like “Which five Nikkes should I invest in next?”</p>
-    <div class="table" tabindex="0" aria-label="Your Nikkes">
-      <table>
-        <thead><tr><th>Nikke</th><th>Element</th><th>Burst</th><th class="num">Level</th><th>Limit break</th><th>Skills</th><th class="num">CP</th></tr></thead>
-        <tbody id="roster"></tbody>
-      </table>
-    </div>
-  </section>
+  <main>
+    <label id="drop">
+      <input type="file" id="file" class="sr-only" accept=".json,application/json">
+      <strong data-i18n="drop.title">Drop your file here</strong>
+      <span class="hint" data-i18n="drop.hint">or click to choose it. It's read on your computer and never uploaded.</span>
+    </label>
 
-  <section id="manual" hidden>
-    <h2>Add your materials (optional)</h2>
-    <p class="muted">blablalink can't see your inventory. Fill this in and the report also shows which skill upgrades you can afford. It's remembered in this browser.</p>
-    <div class="grid" id="items"></div>
-    <label>Other items, one per line<textarea id="other" placeholder="Custom Module: 63"></textarea></label>
-    <div id="cube-box" style="margin-top: 16px">
-      <h3>Levels of cubes nobody has equipped</h3>
-      <div class="grid" id="cubes"></div>
+    <div id="result" class="layout" hidden>
+      <section class="card">
+        <div class="row-between"><h2 data-i18n="roster.title">Your Nikkes</h2><span class="hint" id="summary"></span></div>
+        <div class="table" tabindex="0" role="region" aria-label="Your Nikkes" data-i18n-attr="aria-label:roster.title">
+          <table>
+            <thead><tr>
+              <th data-i18n="col.name">Nikke</th><th data-i18n="col.element">Element</th><th data-i18n="col.burst">Burst</th>
+              <th class="num" data-i18n="col.level">Level</th><th data-i18n="col.lb">Limit break</th><th data-i18n="col.skills">Skills</th><th class="num" data-i18n="col.cp">CP</th>
+            </tr></thead>
+            <tbody id="roster"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="col">
+        <section class="card">
+          <h2 data-i18n="report.title">Your report</h2>
+          <div class="actions">
+            <button type="button" class="primary" id="copy" data-i18n="report.copy">Copy for AI</button>
+            <button type="button" id="another" data-i18n="report.another">Open another file</button>
+          </div>
+          <p class="hint" data-i18n="report.hint">Paste it into ChatGPT or Claude and ask, for example, which five Nikkes to invest in next.</p>
+          <h3 data-i18n="report.save">Save a copy</h3>
+          <div class="actions">
+            <button type="button" class="small" data-save="md" data-i18n="save.md">Report</button>
+            <button type="button" class="small" data-save="roster" data-i18n="save.roster">Roster (Excel)</button>
+            <button type="button" class="small" data-save="gear" data-i18n="save.gear">Gear (Excel)</button>
+            <button type="button" class="small" data-save="json">JSON</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 data-i18n="items.title">Your materials</h2>
+          <p class="hint" data-i18n="items.hint">Optional. blablalink can't see your inventory; with these, the report says which skill upgrades you can afford. Remembered in this browser.</p>
+          <div class="fields" id="items"></div>
+          <label class="other"><span data-i18n="items.other">Other items, one per line</span><textarea id="other" placeholder="Custom Module: 63"></textarea></label>
+          <div id="cube-box">
+            <h3 data-i18n="cubes.title">Levels of unequipped cubes</h3>
+            <div class="fields" id="cubes"></div>
+          </div>
+        </section>
+      </div>
     </div>
-  </section>
-  <p class="muted" style="margin-top: 24px; font-size: 14px">Unofficial fan tool, not affiliated with SHIFT UP or Level Infinite. <a href="https://github.com/kosmik-code/nikke-export">Source code</a></p>
-</main>
-<script type="module">
+  </main>
+
+  <footer class="hint">
+    <span data-i18n="foot.unofficial">Unofficial fan tool, not affiliated with SHIFT UP or Level Infinite.</span>
+    <a href="https://kosmik-code.github.io" data-i18n="foot.more">More Kosmik tools</a>
+    <a href="https://github.com/kosmik-code/kosmik-synchro" data-i18n="foot.source">Source code</a>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module">
 __SCRIPT__
-</script>
+  </script>
 </body>
 </html>

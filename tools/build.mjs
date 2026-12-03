@@ -19,14 +19,16 @@ const bookmarklet = read('exporter/nikke-export.user.js')
   .join(' ');
 new Function(bookmarklet); // throws if the one-line version doesn't parse
 
-const script = (read('web/formatter.js') + '\n' + read('web/page.js')).replace(/^export /gm, '');
-if (/<\/script/i.test(script)) throw new Error('web/*.js must not contain a closing script tag');
+const script = ['formatter', 'i18n', 'page'].map((name) => read(`web/${name}.js`)).join('\n').replace(/^export /gm, '');
 
 const parts = {
   __ICON__: 'data:image/svg+xml,' + encodeURIComponent(read('assets/icon.svg')),
   __BOOKMARKLET__: 'javascript:' + encodeURIComponent(bookmarklet),
+  __UI_JS__: read('web/kosmik-ui.js'),
+  __CSS__: read('web/kosmik-ui.css') + read('web/style.css'),
   __SCRIPT__: script,
 };
-const html = read('web/page.html').replace(/__(ICON|BOOKMARKLET|SCRIPT)__/g, (key) => parts[key]);
+if (/<\/(script|style)/i.test(parts.__UI_JS__ + parts.__CSS__ + script)) throw new Error('web/ scripts and styles must not contain a closing tag');
+const html = read('web/page.html').replace(/__(ICON|BOOKMARKLET|UI_JS|CSS|SCRIPT)__/g, (key) => parts[key]);
 writeFileSync(join(root, 'index.html'), html);
 console.log(`Wrote index.html (${Math.round(html.length / 1024)} KB)`);
