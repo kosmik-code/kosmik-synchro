@@ -1,0 +1,7 @@
+# Your account data stays local
+exports/
+nikke-raw-*.json
+data/cache/
+__pycache__/
+my-cubes.json
+my-inventory.json

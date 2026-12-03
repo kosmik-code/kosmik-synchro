@@ -1,0 +1,111 @@
+{
+  "format": "nikke-export/raw",
+  "exporter_version": "1.0.0",
+  "exported_at": "2026-11-28T00:00:00Z",
+  "_note": "SYNTHETIC test data, not a real account",
+  "server": {
+    "code": 84,
+    "name": "global",
+    "label": "Global"
+  },
+  "profile_basic": {
+    "basic_info": {
+      "nickname": "TestCommander",
+      "user_level": 300,
+      "progress_normal_campaign": 6000002,
+      "progress_hard_campaign": 6000001
+    }
+  },
+  "outpost": {
+    "outpost_info": {
+      "synchro_level": 400,
+      "outpost_battle_level": 300,
+      "recycle_room_researches": [
+        {
+          "tid": 1001,
+          "lv": 400
+        },
+        {
+          "tid": 1101,
+          "lv": 350
+        }
+      ]
+    }
+  },
+  "characters": [
+    {
+      "name_code": 5005
+    },
+    {
+      "name_code": 5094
+    },
+    {
+      "name_code": 99999
+    }
+  ],
+  "character_details": [
+    {
+      "name_code": 5094,
+      "lv": 400,
+      "grade": 3,
+      "core": 7,
+      "skill1_lv": 10,
+      "skill2_lv": 10,
+      "ulti_skill_lv": 10,
+      "combat": 250000,
+      "harmony_cube_tid": 1000302,
+      "harmony_cube_lv": 10,
+      "favorite_item_tid": 200101,
+      "favorite_item_lv": 15,
+      "attractive_lv": 30,
+      "head_equip_tid": 3,
+      "head_equip_lv": 5,
+      "head_equip_option1_id": 7000001,
+      "head_equip_option2_id": 7000002,
+      "torso_equip_option1_id": 7000001,
+      "costume_tid": 0
+    },
+    {
+      "name_code": 5005,
+      "lv": 200,
+      "grade": 1,
+      "core": 0,
+      "skill1_lv": 4,
+      "skill2_lv": 4,
+      "ulti_skill_lv": 4,
+      "combat": 80000
+    },
+    {
+      "name_code": 99999,
+      "lv": 1,
+      "grade": 0,
+      "core": 0,
+      "skill1_lv": 1,
+      "skill2_lv": 1,
+      "ulti_skill_lv": 1,
+      "combat": 1000
+    }
+  ],
+  "state_effects": [
+    {
+      "id": 7000001,
+      "function_details": [
+        {
+          "function_type": "StatAtk",
+          "function_value": 1250,
+          "level": 11
+        }
+      ]
+    },
+    {
+      "id": 7000002,
+      "function_details": [
+        {
+          "function_type": "IncElementDmg",
+          "function_value": 2000,
+          "level": 8
+        }
+      ]
+    }
+  ]
+}

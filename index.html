@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIKKE Export</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23db2777%22%2F%3E%0A%20%20%3Ctext%20x%3D%2232%22%20y%3D%2232%22%20dy%3D%220.35em%22%20text-anchor%3D%22middle%22%20font-family%3D%22ui-sans-serif%2C%20system-ui%2C%20-apple-system%2C%20sans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22600%22%20fill%3D%22%23ffffff%22%3ENE%3C%2Ftext%3E%0A%3C%2Fsvg%3E%0A">
+<style>
+  :root { color-scheme: light dark; --bg: #f6f6f8; --card: #fff; --text: #1d1f27; --muted: #5d6270; --line: #d9dbe3; --accent: #c01f68; --error: #b3261e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15161b; --card: #1f2128; --text: #ecedf2; --muted: #a3a8b8; --line: #3a3d49; --accent: #d12e78; --error: #ff8a80; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 0 0 12px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-top: 20px; }
+  ol { margin: 0; padding-left: 22px; }
+  li + li { margin-top: 10px; }
+  button, .btn { display: inline-block; font: inherit; font-weight: 600; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text); text-decoration: none; cursor: pointer; }
+  .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .drag { cursor: grab; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #drop { display: block; border: 2px dashed var(--line); border-radius: 10px; padding: 32px 16px; text-align: center; cursor: pointer; }
+  #drop.over, #drop:hover, #drop:focus-within { border-color: var(--accent); }
+  #file { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  #status { margin: 12px 0 0; }
+  #status:empty { display: none; }
+  #status.error { color: var(--error); }
+  .table { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: 16px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--card); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 20px; margin-bottom: 16px; }
+  .grid label { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
+  input[type=number] { width: 88px; }
+  input[type=number], textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
+  textarea { width: 100%; min-height: 84px; display: block; margin-top: 4px; }
+  h3 { font-size: 16px; margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>NIKKE Export</h1>
+  <p class="muted">Get your Nikkes, gear, cubes and progress as a report you can give to an AI. Your file stays on this computer.</p>
+
+  <section>
+    <h2>1. Download your data</h2>
+    <ol>
+      <li>Drag this button to your bookmarks bar: <a class="btn primary drag" id="bookmarklet" href="javascript:(function%20()%20%7B%20'use%20strict'%3B%20const%20VERSION%20%3D%20'1.1.0'%3B%20const%20API%20%3D%20'https%3A%2F%2Fapi.blablalink.com%2Fapi%2Fgame%2Fproxy%2FGame%2F'%3B%20const%20PLAYER_INFO_URL%20%3D%20'https%3A%2F%2Fapi.blablalink.com%2Fapi%2Fugc%2Fdirect%2Fstandalonesite%2FUser%2FGetUserGamePlayerInfo'%3B%20const%20SERVERS%20%3D%20%5B%20%7B%20code%3A%2084%2C%20name%3A%20'global'%2C%20label%3A%20'Global'%20%7D%2C%20%7B%20code%3A%2082%2C%20name%3A%20'na'%2C%20label%3A%20'NA'%20%7D%2C%20%7B%20code%3A%2081%2C%20name%3A%20'japan'%2C%20label%3A%20'Japan'%20%7D%2C%20%7B%20code%3A%2083%2C%20name%3A%20'korea'%2C%20label%3A%20'Korea'%20%7D%2C%20%7B%20code%3A%2085%2C%20name%3A%20'sea'%2C%20label%3A%20'SEA'%20%7D%2C%20%7B%20code%3A%2091%2C%20name%3A%20'hmt'%2C%20label%3A%20'HK%2FMO%2FTW'%20%7D%2C%20%5D%3B%20const%20GAME_ID_INTL%20%3D%20'29080'%3B%20const%20GAME_ID_HMT%20%3D%20'29157'%3B%20const%20DETAILS_CHUNK%20%3D%2050%3B%20const%20REQUEST_TIMEOUT_MS%20%3D%2020000%3B%20const%20log%20%3D%20(...a)%20%3D%3E%20console.log('%25c%5Bnikke-export%5D'%2C%20'color%3A%23db2777%3Bfont-weight%3Abold'%2C%20...a)%3B%20function%20readCookie(name)%20%7B%20const%20m%20%3D%20document.cookie.match(new%20RegExp('(%3F%3A%5E%7C%3B%5C%5Cs*)'%20%2B%20name%20%2B%20'%3D(%5B%5E%3B%5D*)'))%3B%20return%20m%20%3F%20decodeURIComponent(m%5B1%5D)%20%3A%20null%3B%20%7D%20function%20readOpenId()%20%7B%20for%20(const%20key%20of%20%5B'lip-user-info'%2C%20'__ss_storage_ls_cache_login_meta__'%5D)%20%7B%20try%20%7B%20const%20v%20%3D%20JSON.parse(localStorage.getItem(key)%20%7C%7C%20'null')%3B%20if%20(v%20%26%26%20v.openid)%20return%20String(v.openid)%3B%20%7D%20catch%20(_)%20%7B%20%2F*%20not%20JSON%2C%20try%20the%20next%20key%20*%2F%20%7D%20%7D%20return%20null%3B%20%7D%20function%20gameIdFor(server)%20%7B%20return%20server.code%20%3D%3D%3D%2091%20%3F%20GAME_ID_HMT%20%3A%20GAME_ID_INTL%3B%20%7D%20async%20function%20call(endpoint%2C%20server%2C%20body)%20%7B%20const%20url%20%3D%20endpoint.includes('%3A%2F%2F')%20%3F%20endpoint%20%3A%20API%20%2B%20endpoint%3B%20endpoint%20%3D%20endpoint.split('%2F').pop()%3B%20const%20common%20%3D%20%7B%20game_id%3A%20'16'%2C%20area_id%3A%20server.name%2C%20source%3A%20'pc_web'%2C%20intl_game_id%3A%20gameIdFor(server)%2C%20language%3A%20'en'%2C%20env%3A%20'prod'%2C%20data_statistics_scene%3A%20'outer'%2C%20data_statistics_page_id%3A%20location.href%2C%20data_statistics_client_type%3A%20'pc_web'%2C%20data_statistics_lang%3A%20'en'%2C%20%7D%3B%20const%20init%20%3D%20%7B%20method%3A%20'POST'%2C%20credentials%3A%20'include'%2C%20headers%3A%20%7B%20'Content-Type'%3A%20'application%2Fjson'%2C%20'X-Channel-Type'%3A%20'2'%2C%20'X-Common-Params'%3A%20JSON.stringify(common)%2C%20'X-Language'%3A%20'en'%2C%20%7D%2C%20body%3A%20JSON.stringify(body)%2C%20%7D%3B%20let%20lastErr%3B%20for%20(const%20%5Bhow%2C%20fn%5D%20of%20%5B%5B'page%20fetch'%2C%20window.fetch.bind(window)%5D%2C%20%5B'clean%20fetch'%2C%20cleanFetch()%5D%5D)%20%7B%20if%20(!fn)%20continue%3B%20try%20%7B%20const%20res%20%3D%20await%20withTimeout(fn(url%2C%20init)%2C%20REQUEST_TIMEOUT_MS%2C%20%60%24%7Bendpoint%7D%20(%24%7Bhow%7D)%60)%3B%20if%20(!res.ok)%20throw%20new%20Error(%60%24%7Bendpoint%7D%3A%20HTTP%20%24%7Bres.status%7D%60)%3B%20const%20json%20%3D%20await%20withTimeout(res.json()%2C%20REQUEST_TIMEOUT_MS%2C%20%60%24%7Bendpoint%7D%20body%60)%3B%20log(%60%24%7Bendpoint%7D%20%5B%24%7Bserver.label%7D%2C%20%24%7Bhow%7D%5D%20code%3D%24%7Bjson%20%26%26%20json.code%7D%20msg%3D%24%7Bjson%20%26%26%20json.msg%7D%60)%3B%20return%20json%3B%20%7D%20catch%20(e)%20%7B%20lastErr%20%3D%20e%3B%20log(%60%24%7Bendpoint%7D%20%5B%24%7Bserver.label%7D%2C%20%24%7Bhow%7D%5D%20failed%3A%20%24%7Be.message%7D%60)%3B%20if%20(!%2Ftimed%20out%2F.test(e.message))%20break%3B%20%2F*%20a%20real%20HTTP%2FCORS%20error%20won't%20change%20with%20another%20fetch%20*%2F%20%7D%20%7D%20throw%20lastErr%3B%20%7D%20function%20withTimeout(promise%2C%20ms%2C%20label)%20%7B%20let%20t%3B%20return%20Promise.race(%5B%20promise%2C%20new%20Promise((_%2C%20rej)%20%3D%3E%20%7B%20t%20%3D%20setTimeout(()%20%3D%3E%20rej(new%20Error(%60%24%7Blabel%7D%20timed%20out%20after%20%24%7Bms%20%2F%201000%7Ds%60))%2C%20ms)%3B%20%7D)%2C%20%5D).finally(()%20%3D%3E%20clearTimeout(t))%3B%20%7D%20let%20clean%3B%20function%20cleanFetch()%20%7B%20if%20(clean%20!%3D%3D%20undefined)%20return%20clean%3B%20try%20%7B%20const%20f%20%3D%20document.createElement('iframe')%3B%20f.style.display%20%3D%20'none'%3B%20document.documentElement.appendChild(f)%3B%20clean%20%3D%20f.contentWindow.fetch.bind(window)%3B%20%7D%20catch%20(_)%20%7B%20clean%20%3D%20null%3B%20%7D%20return%20clean%3B%20%7D%20function%20ok(endpoint%2C%20res)%20%7B%20if%20(!res%20%7C%7C%20res.code%20!%3D%3D%200)%20%7B%20throw%20new%20Error(%60%24%7Bendpoint%7D%3A%20code%3D%24%7Bres%20%26%26%20res.code%7D%20msg%3D%24%7Bres%20%26%26%20res.msg%7D%60)%3B%20%7D%20return%20res.data%20%7C%7C%20%7B%7D%3B%20%7D%20async%20function%20linkedServer()%20%7B%20try%20%7B%20const%20res%20%3D%20await%20call(PLAYER_INFO_URL%2C%20SERVERS%5B0%5D%2C%20%7B%7D)%3B%20const%20d%20%3D%20(res%20%26%26%20res.code%20%3D%3D%3D%200%20%26%26%20res.data)%20%7C%7C%20%7B%7D%3B%20const%20area%20%3D%20d.area_id%3B%20const%20server%20%3D%20SERVERS.find((s)%20%3D%3E%20String(s.code)%20%3D%3D%3D%20String(area)%20%7C%7C%20s.name%20%3D%3D%3D%20String(area).toLowerCase())%3B%20log(%60Linked%20game%20account%3A%20area_id%3D%24%7Barea%7D%20-%3E%20%24%7Bserver%20%3F%20server.label%20%3A%20'unknown'%7D%60)%3B%20return%20%7B%20server%3A%20server%20%7C%7C%20null%2C%20area_id%3A%20area%20%3D%3D%20null%20%3F%20null%20%3A%20area%20%7D%3B%20%7D%20catch%20(e)%20%7B%20log('GetUserGamePlayerInfo%20failed%3A'%2C%20e.message)%3B%20return%20%7B%20server%3A%20null%2C%20area_id%3A%20null%2C%20_error%3A%20e.message%20%7D%3B%20%7D%20%7D%20async%20function%20listCharacters(server%2C%20body)%20%7B%20try%20%7B%20const%20res%20%3D%20await%20call('GetUserCharacters'%2C%20server%2C%20body)%3B%20return%20(res%20%26%26%20res.code%20%3D%3D%3D%200%20%26%26%20res.data%20%26%26%20res.data.characters)%20%7C%7C%20%5B%5D%3B%20%7D%20catch%20(_)%20%7B%20return%20%5B%5D%3B%20%7D%20%7D%20async%20function%20detectServer(openId%2C%20status)%20%7B%20const%20gameId%20%3D%20readCookie('__ss_storage_cookie_cache_game_id__')%3B%20const%20candidates%20%3D%20SERVERS.filter((s)%20%3D%3E%20!gameId%20%7C%7C%20gameIdFor(s)%20%3D%3D%3D%20gameId)%3B%20status('Looking%20up%20your%20linked%20game%20account...')%3B%20const%20linked%20%3D%20await%20linkedServer()%3B%20const%20found%20%3D%20%5B%5D%3B%20for%20(const%20server%20of%20candidates)%20%7B%20status(%60Checking%20%24%7Bserver.label%7D%20server...%60)%3B%20const%20withId%20%3D%20openId%20%3F%20await%20listCharacters(server%2C%20%7B%20intl_open_id%3A%20openId%2C%20nikke_area_id%3A%20server.code%20%7D)%20%3A%20%5B%5D%3B%20const%20withoutId%20%3D%20await%20listCharacters(server%2C%20%7B%20nikke_area_id%3A%20server.code%20%7D)%3B%20const%20useOpenId%20%3D%20withId.length%20%3E%3D%20withoutId.length%20%26%26%20withId.length%20%3E%200%3B%20const%20characters%20%3D%20useOpenId%20%3F%20withId%20%3A%20withoutId%3B%20log(%60%24%7Bserver.label%7D%3A%20%24%7BwithId.length%7D%20Nikkes%20with%20open%20id%2C%20%24%7BwithoutId.length%7D%20without%60)%3B%20if%20(characters.length)%20found.push(%7B%20server%2C%20characters%2C%20useOpenId%20%7D)%3B%20%7D%20const%20probe%20%3D%20%7B%20linked_area_id%3A%20linked.area_id%2C%20servers%3A%20found.map((f)%20%3D%3E%20(%7B%20server%3A%20f.server.name%2C%20count%3A%20f.characters.length%2C%20used_open_id%3A%20f.useOpenId%20%7D))%2C%20%7D%3B%20if%20(!found.length)%20%7B%20throw%20new%20Error('No%20server%20returned%20characters%20for%20this%20account.%20'%20%2B%20'Make%20sure%20you%20are%20logged%20in%20and%20your%20game%20account%20is%20linked%20on%20blablalink.')%3B%20%7D%20if%20(found.length%20%3D%3D%3D%201)%20return%20%7B%20...found%5B0%5D%2C%20probe%20%7D%3B%20const%20isLinked%20%3D%20(f)%20%3D%3E%20linked.server%20%26%26%20f.server.code%20%3D%3D%3D%20linked.server.code%3B%20const%20dflt%20%3D%20found.find(isLinked)%20%7C%7C%20found.reduce((a%2C%20b)%20%3D%3E%20(b.characters.length%20%3E%20a.characters.length%20%3F%20b%20%3A%20a))%3B%20const%20menu%20%3D%20found.map((f%2C%20i)%20%3D%3E%20%60%24%7Bi%20%2B%201%7D)%20%24%7Bf.server.label%7D%3A%20%24%7Bf.characters.length%7D%20Nikkes%24%7BisLinked(f)%20%3F%20'%20(linked%20account)'%20%3A%20''%7D%60).join('%5Cn')%3B%20const%20pick%20%3D%20window.prompt(%60Several%20servers%20have%20Nikkes%20on%20this%20account.%20Which%20one%20should%20be%20exported%3F%5Cn%5Cn%24%7Bmenu%7D%60%2C%20String(found.indexOf(dflt)%20%2B%201))%3B%20if%20(pick%20%3D%3D%3D%20null)%20throw%20new%20Error('Cancelled.')%3B%20const%20chosen%20%3D%20found%5BparseInt(pick%2C%2010)%20-%201%5D%3B%20if%20(!chosen)%20throw%20new%20Error(%60%22%24%7Bpick%7D%22%20isn't%20one%20of%20the%20options.%60)%3B%20return%20%7B%20...chosen%2C%20probe%20%7D%3B%20%7D%20async%20function%20fetchDetails(server%2C%20base%2C%20codes%2C%20details%2C%20effects)%20%7B%20for%20(let%20i%20%3D%200%3B%20i%20%3C%20codes.length%3B%20i%20%2B%3D%20DETAILS_CHUNK)%20%7B%20const%20chunk%20%3D%20codes.slice(i%2C%20i%20%2B%20DETAILS_CHUNK)%3B%20const%20d%20%3D%20ok('GetUserCharacterDetails'%2C%20await%20call('GetUserCharacterDetails'%2C%20server%2C%20%7B%20...base%2C%20name_codes%3A%20chunk%20%7D))%3B%20for%20(const%20c%20of%20d.character_details%20%7C%7C%20%5B%5D)%20details.set(c.name_code%2C%20c)%3B%20for%20(const%20e%20of%20d.state_effects%20%7C%7C%20%5B%5D)%20effects.set(String(e.id)%2C%20e)%3B%20%7D%20%7D%20async%20function%20exportAccount(status)%20%7B%20const%20openId%20%3D%20readOpenId()%3B%20log(%60open%20id%20from%20localStorage%3A%20%24%7BopenId%20%3F%20'present'%20%3A%20'missing'%7D%60)%3B%20const%20%7B%20server%2C%20characters%2C%20useOpenId%2C%20probe%20%7D%20%3D%20await%20detectServer(openId%2C%20status)%3B%20const%20base%20%3D%20useOpenId%20%3F%20%7B%20intl_open_id%3A%20openId%2C%20nikke_area_id%3A%20server.code%20%7D%20%3A%20%7B%20nikke_area_id%3A%20server.code%20%7D%3B%20const%20nameCodes%20%3D%20%5B...new%20Set(characters.map((c)%20%3D%3E%20c.name_code).filter((v)%20%3D%3E%20v%20!%3D%20null))%5D%3B%20status(%60%24%7Bserver.label%7D%3A%20%24%7BnameCodes.length%7D%20Nikkes%20found.%20Fetching%20details...%60)%3B%20const%20details%20%3D%20new%20Map()%3B%20const%20effects%20%3D%20new%20Map()%3B%20await%20fetchDetails(server%2C%20base%2C%20nameCodes%2C%20details%2C%20effects)%3B%20const%20missing%20%3D%20nameCodes.filter((c)%20%3D%3E%20!details.has(c))%3B%20if%20(missing.length)%20%7B%20log(%60%24%7Bmissing.length%7D%20Nikkes%20missing%20from%20details%2C%20retrying%20in%20small%20batches%60)%3B%20for%20(let%20i%20%3D%200%3B%20i%20%3C%20missing.length%3B%20i%20%2B%3D%205)%20%7B%20await%20fetchDetails(server%2C%20base%2C%20missing.slice(i%2C%20i%20%2B%205)%2C%20details%2C%20effects)%3B%20status(%60Retrying%20details%3A%20%24%7BMath.min(i%20%2B%205%2C%20missing.length)%7D%2F%24%7Bmissing.length%7D%60)%3B%20%7D%20%7D%20probe.list_count%20%3D%20nameCodes.length%3B%20probe.details_count%20%3D%20details.size%3B%20const%20optional%20%3D%20async%20(endpoint)%20%3D%3E%20%7B%20try%20%7B%20return%20ok(endpoint%2C%20await%20call(endpoint%2C%20server%2C%20base))%3B%20%7D%20catch%20(e)%20%7B%20log(%60%24%7Bendpoint%7D%20failed%2C%20continuing%20without%20it%3A%60%2C%20e.message)%3B%20return%20%7B%20_error%3A%20e.message%20%7D%3B%20%7D%20%7D%3B%20status('Fetching%20profile%20and%20outpost...')%3B%20const%20%5Bbasic%2C%20outpost%5D%20%3D%20await%20Promise.all(%5B%20optional('GetUserProfileBasicInfo')%2C%20optional('GetUserProfileOutpostInfo')%2C%20%5D)%3B%20return%20%7B%20format%3A%20'nikke-export%2Fraw'%2C%20exporter_version%3A%20VERSION%2C%20exported_at%3A%20new%20Date().toISOString()%2C%20server%3A%20%7B%20code%3A%20server.code%2C%20name%3A%20server.name%2C%20label%3A%20server.label%20%7D%2C%20profile_basic%3A%20basic%2C%20outpost%3A%20outpost%2C%20probe%3A%20probe%2C%20characters%3A%20characters%2C%20character_details%3A%20%5B...details.values()%5D%2C%20state_effects%3A%20%5B...effects.values()%5D%2C%20%7D%3B%20%7D%20function%20download(obj)%20%7B%20const%20stamp%20%3D%20obj.exported_at.replace(%2F%5B%3A%5D%2Fg%2C%20'').replace(%2F%5C..*%2F%2C%20'')%3B%20const%20name%20%3D%20%60nikke-raw-%24%7Bobj.server.name%7D-%24%7Bstamp%7D.json%60%3B%20const%20url%20%3D%20URL.createObjectURL(new%20Blob(%5BJSON.stringify(obj%2C%20null%2C%202)%5D%2C%20%7B%20type%3A%20'application%2Fjson'%20%7D))%3B%20const%20a%20%3D%20Object.assign(document.createElement('a')%2C%20%7B%20href%3A%20url%2C%20download%3A%20name%20%7D)%3B%20document.body.appendChild(a)%3B%20a.click()%3B%20a.remove()%3B%20setTimeout(()%20%3D%3E%20URL.revokeObjectURL(url)%2C%2010000)%3B%20return%20name%3B%20%7D%20let%20busy%20%3D%20false%3B%20async%20function%20run(status%20%3D%20log)%20%7B%20if%20(busy)%20return%3B%20busy%20%3D%20true%3B%20try%20%7B%20const%20data%20%3D%20await%20exportAccount(status)%3B%20const%20file%20%3D%20download(data)%3B%20status(%60Done%3A%20%24%7Bdata.character_details.length%7D%20Nikkes%20(roster%20list%3A%20%24%7Bdata.probe.list_count%7D)%20saved%20to%20%24%7Bfile%7D%60)%3B%20window.__nikkeExportLast%20%3D%20data%3B%20return%20data%3B%20%7D%20catch%20(e)%20%7B%20status('Error%3A%20'%20%2B%20e.message)%3B%20console.error(e)%3B%20%7D%20finally%20%7B%20busy%20%3D%20false%3B%20%7D%20%7D%20function%20addButton()%20%7B%20let%20btn%20%3D%20document.getElementById('nikke-export-btn')%3B%20if%20(btn)%20return%20btn%3B%20btn%20%3D%20document.createElement('button')%3B%20btn.id%20%3D%20'nikke-export-btn'%3B%20btn.textContent%20%3D%20'Export%20NIKKE'%3B%20btn.style.cssText%20%3D%20'position%3Afixed%3Bright%3A16px%3Bbottom%3A16px%3Bz-index%3A2147483647%3Bpadding%3A10px%2014px%3B'%20%2B%20'border%3A0%3Bborder-radius%3A8px%3Bbackground%3A%23db2777%3Bcolor%3A%23fff%3Bfont%3A600%2013px%20system-ui%2Csans-serif%3B'%20%2B%20'box-shadow%3A0%204px%2016px%20rgba(0%2C0%2C0%2C.35)%3Bcursor%3Apointer%3Bmax-width%3A360px%3Btext-align%3Aleft%3B'%20%2B%20'white-space%3Apre-wrap%3Bword-break%3Abreak-word'%3B%20btn.addEventListener('click'%2C%20()%20%3D%3E%20start(btn))%3B%20document.body.appendChild(btn)%3B%20return%20btn%3B%20%7D%20function%20start(btn)%20%7B%20return%20run((msg)%20%3D%3E%20%7B%20btn.textContent%20%3D%20msg%3B%20log(msg)%3B%20%7D)%3B%20%7D%20if%20(window.__nikkeExport)%20%7B%20window.__nikkeExport.start()%3B%20return%3B%20%7D%20window.__nikkeExport%20%3D%20%7B%20version%3A%20VERSION%2C%20run%2C%20start%3A%20()%20%3D%3E%20start(addButton())%20%7D%3B%20if%20(typeof%20GM_info%20!%3D%3D%20'undefined')%20%7B%20addButton()%3B%20%2F*%20userscript%3A%20wait%20for%20a%20click%20*%2F%20%7D%20else%20%7B%20start(addButton())%3B%20%2F*%20bookmarklet%20or%20console%3A%20go%20now%20*%2F%20%7D%20%7D)()%3B">Export NIKKE</a><br>
+        <span class="muted" id="drag-hint">No bookmarks bar? Press Ctrl+Shift+B. You only need to do this once.</span></li>
+      <li>Open <a href="https://www.blablalink.com" target="_blank" rel="noopener">blablalink.com</a> and log in.</li>
+      <li>On that page, click the bookmark. A file named <b>nikke-raw-…json</b> downloads.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>2. Open the file here</h2>
+    <label id="drop"><input type="file" id="file" accept=".json,application/json"><b>Drop the file here</b>, or click to choose it</label>
+    <p id="status" role="status"></p>
+  </section>
+
+  <section id="result" hidden>
+    <h2>3. Use your report</h2>
+    <p id="summary"></p>
+    <div class="row">
+      <button class="primary" id="copy">Copy for AI</button>
+      <button data-save="md">Save report</button>
+      <button data-save="roster">Save roster (Excel)</button>
+      <button data-save="gear">Save gear (Excel)</button>
+      <button data-save="json">Save JSON</button>
+    </div>
+    <p class="muted" style="margin: 12px 0 0">Paste it into ChatGPT or Claude, then ask something like “Which five Nikkes should I invest in next?”</p>
+    <div class="table" tabindex="0" aria-label="Your Nikkes">
+      <table>
+        <thead><tr><th>Nikke</th><th>Element</th><th>Burst</th><th class="num">Level</th><th>Limit break</th><th>Skills</th><th class="num">CP</th></tr></thead>
+        <tbody id="roster"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="manual" hidden>
+    <h2>Add your materials (optional)</h2>
+    <p class="muted">blablalink can't see your inventory. Fill this in and the report also shows which skill upgrades you can afford. It's remembered in this browser.</p>
+    <div class="grid" id="items"></div>
+    <label>Other items, one per line<textarea id="other" placeholder="Custom Module: 63"></textarea></label>
+    <div id="cube-box" style="margin-top: 16px">
+      <h3>Levels of cubes nobody has equipped</h3>
+      <div class="grid" id="cubes"></div>
+    </div>
+  </section>
+  <p class="muted" style="margin-top: 24px; font-size: 14px">Unofficial fan tool, not affiliated with SHIFT UP or Level Infinite. <a href="https://github.com/kosmik-code/nikke-export">Source code</a></p>
+</main>
+<script type="module">
+// Turns a raw blablalink export into clean account data, in the browser.
+// Same output as nikke_export.py + nikke_stats.py; tests/compare.mjs checks that.
+// tools/build.mjs inlines this file into index.html.
+
+const CDN = 'https://sg-tools-cdn.blablalink.com/';
+const NIKKE_LIST = 'character/en/nikke_list_en_v2.json';
+const STAGE_LIST = 'stage/stage_list.json';
+const RESEARCH_TABLE = 'character/RecycleResearchStatTable.json';
+const BOND_TABLE = 'character/AttractiveLevelTable.json';
+const EQUIP_TABLE = 'equip/ItemEquipTable-en.json';
+const SHARED_TABLES = [RESEARCH_TABLE, BOND_TABLE, EQUIP_TABLE];
+
+const CUBES = {
+  1000301: 'Assault', 1000302: 'Onslaught', 1000303: 'Resilience', 1000304: 'Bastion',
+  1000305: 'Adjutant', 1000306: 'Wingman', 1000307: 'Quantum', 1000308: 'Vigor',
+  1000309: 'Endurance', 1000310: 'Healing', 1000311: 'Tempering', 1000312: 'Relic Assist',
+  1000313: 'Destruction', 1000314: 'Piercing',
+};
+const RESEARCH = {
+  1001: 'general', 1101: 'attacker', 1102: 'defender', 1103: 'supporter',
+  1201: 'elysion', 1202: 'missilis', 1203: 'tetra', 1204: 'pilgrim', 1205: 'abnormal',
+};
+const RESEARCH_TID = {
+  Personal: 1001, Attacker: 1101, Defender: 1102, Supporter: 1103,
+  ELYSION: 1201, MISSILIS: 1202, TETRA: 1203, PILGRIM: 1204, ABNORMAL: 1205,
+};
+const BURST = { Step1: 'I', Step2: 'II', Step3: 'III', AllStep: 'Flex' };
+const BURST_NEXT = { ...BURST, StepFull: 'Full Burst' };
+const OL_LINES = {
+  StatAtk: 'ATK', IncElementDmg: 'Elem DMG', StatAmmoLoad: 'Max Ammo', StatChargeTime: 'Charge Speed',
+  StatChargeDamage: 'Charge DMG', StatCritical: 'Crit Rate', StatCriticalDamage: 'Crit DMG',
+  StatAccuracyCircle: 'Hit Rate', StatDef: 'DEF',
+};
+const GEAR_SLOTS = ['head', 'torso', 'arm', 'leg'];
+const GEAR_CLASSES = { 1: 'Attacker', 2: 'Defender', 3: 'Supporter' };
+const GEAR_MANUFACTURERS = { 1: 'Elysion', 2: 'Missilis', 3: 'Tetra', 4: 'Pilgrim', 7: 'Abnormal' };
+const CURRENCIES = {
+  99: 'gems_free', 98: 'gems_paid', 2000: 'credits', 1000: 'battle_data_sets', 3000: 'core_dust',
+  5100: 'recruit_vouchers', 5200: 'advanced_recruit_vouchers',
+  11000: 'silver_mileage_tickets', 12000: 'gold_mileage_tickets',
+};
+const RESOURCE_LABELS = [
+  ['gems', 'Gems'], ['credits', 'Credits'], ['battle_data_sets', 'Battle Data Sets'],
+  ['core_dust', 'Core Dust'], ['advanced_recruit_vouchers', 'Advanced Recruit Vouchers'],
+  ['recruit_vouchers', 'Recruit Vouchers'], ['gold_mileage_tickets', 'Gold Mileage'],
+  ['silver_mileage_tickets', 'Silver Mileage'],
+];
+const SKILLS = [
+  ['s1', 'S1', 'skill1_lv', 'skill1_cost_detail'],
+  ['s2', 'S2', 'skill2_lv', 'skill2_cost_detail'],
+  ['burst', 'Burst', 'ulti_skill_lv', 'ulti_skill_cost_detail'],
+];
+const LEVEL_SOURCE_LABEL = { own: 'own level', synchro_slot: 'Synchro slot', synchro_top5: 'Synchro top 5' };
+
+// ------------------------------------------------------------ small helpers
+
+const round2 = (v) => Math.round(v * 100) / 100;
+const round8 = (v) => Math.round(v * 1e8) / 1e8;
+const thousands = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const isEmpty = (o) => Object.keys(o).length === 0;
+
+// ------------------------------------------------------------ CDN paths
+
+function md5(text) {
+  const bytes = new TextEncoder().encode(text);
+  const words = new Int32Array((((bytes.length + 8) >> 6) + 1) * 16);
+  bytes.forEach((b, i) => { words[i >> 2] |= b << ((i % 4) * 8); });
+  words[bytes.length >> 2] |= 0x80 << ((bytes.length % 4) * 8);
+  words[words.length - 2] = bytes.length * 8;
+  const shifts = [[7, 12, 17, 22], [5, 9, 14, 20], [4, 11, 16, 23], [6, 10, 15, 21]];
+  const state = [0x67452301, 0xefcdab89 | 0, 0x98badcfe | 0, 0x10325476];
+  for (let block = 0; block < words.length; block += 16) {
+    let [a, b, c, d] = state;
+    for (let i = 0; i < 64; i++) {
+      let f, g;
+      if (i < 16) { f = (b & c) | (~b & d); g = i; }
+      else if (i < 32) { f = (d & b) | (~d & c); g = (5 * i + 1) % 16; }
+      else if (i < 48) { f = b ^ c ^ d; g = (3 * i + 5) % 16; }
+      else { f = c ^ (b | ~d); g = (7 * i) % 16; }
+      const k = Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) | 0;
+      const sum = (a + f + k + words[block + g]) | 0;
+      const s = shifts[i >> 4][i % 4];
+      [a, d, c, b] = [d, c, b, (b + ((sum << s) | (sum >>> (32 - s)))) | 0];
+    }
+    state[0] = (state[0] + a) | 0; state[1] = (state[1] + b) | 0;
+    state[2] = (state[2] + c) | 0; state[3] = (state[3] + d) | 0;
+  }
+  return state.map((w) => [0, 8, 16, 24].map((s) => ((w >>> s) & 255).toString(16).padStart(2, '0')).join('')).join('');
+}
+
+// blablalink stores game tables under hashed paths: each folder becomes a
+// two-letter + two-digit hash of the full path, the file becomes md5(path).
+const PRIMES = [224737, 1000639, 2654435761, 2654435769, 1000621, 4294967291];
+
+function cdnUrl(path) {
+  const segs = path.split('/');
+  return CDN + segs.map((seg, i) => {
+    if (i === segs.length - 1) return `${md5(path)}.${seg.split('.').slice(1).join('.')}`;
+    const m = PRIMES[i];
+    let h = m;
+    for (const ch of path) h = (h * 33 + ch.charCodeAt(0)) | 0;
+    const r = ((h % m) + m) % m;
+    return String.fromCharCode(97 + (Math.floor(r / 26) % 26), 97 + (r % 26)) + '-' + String(r % 99).padStart(2, '0');
+  }).join('/');
+}
+
+// ------------------------------------------------------------ game data
+
+function nikkeIndex(catalog) {
+  const out = new Map();
+  for (const e of catalog || []) {
+    if (e.name_code == null) continue;
+    const corp = e.corporation || '';
+    out.set(e.name_code, {
+      name: e.name_localkey?.name ?? null,
+      rarity: e.original_rare ?? null,
+      class: e.class ?? null,
+      element: e.element_id?.element?.element ?? null,
+      burst: BURST[e.use_burst_skill] ?? e.use_burst_skill ?? null,
+      weapon: e.shot_id?.element?.weapon_type ?? null,
+      manufacturer: corp ? corp[0].toUpperCase() + corp.slice(1).toLowerCase() : null,
+      visible: e.is_visible ?? true,
+      resource_id: e.resource_id ?? null,
+    });
+  }
+  return out;
+}
+
+function stageIndex(catalog) {
+  return new Map((catalog || []).map((e) =>
+    [e.id, (e.name_localkey?.name || '').replaceAll(' STAGE', '').replaceAll(' HARD', '').trim()]));
+}
+
+// Download every table this export needs. getJson(path) does the actual loading.
+async function loadGameData(raw, getJson, onProgress = () => {}) {
+  const [list, stages] = await Promise.all([getJson(NIKKE_LIST), getJson(STAGE_LIST).catch(() => null)]);
+  const nikkes = nikkeIndex(list);
+  const paths = new Set(SHARED_TABLES);
+  for (const c of raw.character_details || []) {
+    const id = nikkes.get(c.name_code)?.resource_id;
+    if (id != null) paths.add(`roledata/${id}-v2-en.json`);
+    if (c.harmony_cube_tid) paths.add(`equip/en/cube_${c.harmony_cube_tid}.json`);
+    if (c.favorite_item_tid) paths.add(`equip/en/favorite_${c.favorite_item_tid}.json`);
+  }
+  const tables = new Map();
+  const failed = [];
+  const queue = [...paths];
+  let done = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (queue.length) {
+      const path = queue.shift();
+      try { tables.set(path, await getJson(path)); } catch { failed.push(path); }
+      onProgress(++done, paths.size);
+    }
+  }));
+  return { nikkes, stages: stageIndex(stages), tables, failed };
+}
+
+// ------------------------------------------------------------ HP / ATK / DEF and CP
+// Repeats the calculation blablalink's Nikke page does. See nikke_stats.py.
+
+const STAT_KEYS = { hp: ['hp', 'Hp', 'hp'], atk: ['attack', 'Atk', 'atk'], def: ['defence', 'Defence', 'def'] };
+
+function computeStats(c, level, role, tables, outpost, effects) {
+  if (!role?.character_level_hp_list) return null;
+  const records = (path) => tables.get(path)?.records || [];
+  if (SHARED_TABLES.some((p) => !tables.has(p))) return null; // a failed download would give wrong stats
+  const enh = role.stat_enhance_detail;
+  const cls = role.class;
+  const corp = role.corporation;
+  const [maxGrade, maxTotal] = { SSR: [3, 10], SR: [2, 2] }[(role.original_rare || '').toUpperCase()] || [0, 0];
+  const total = Math.min((c.grade || 0) + (c.core || 0), maxTotal);
+  const stars = Math.min(total, maxGrade);
+  const core = total >= maxGrade ? total - stars : 0;
+
+  const research = new Map((outpost.recycle_room_researches || []).map((r) => [r.tid, Math.max(r.lv || 0, 0)]));
+  const recycle = new Map(records(RESEARCH_TABLE).map((r) => [r.recycle_sub_type, r]));
+  const bondRow = records(BOND_TABLE).find((r) => r.attractive_level === (c.attractive_lv || 0));
+  const equipRows = equipIndex(tables);
+  const cubePath = `equip/en/cube_${c.harmony_cube_tid}.json`;
+  const favPath = `equip/en/favorite_${c.favorite_item_tid}.json`;
+  if ((c.harmony_cube_tid && !tables.has(cubePath)) || (c.favorite_item_tid && !tables.has(favPath))) return null;
+  const cube = tables.get(cubePath);
+  const fav = tables.get(favPath);
+  const cubeAt = (key) => cube?.[key]?.[(c.harmony_cube_lv || 0) - 1] || 0;
+  const favAt = (key) => fav?.[key]?.[c.favorite_item_lv || 0] || 0;
+
+  const out = {};
+  for (const [key, [roleKey, equipKey, buffKey]] of Object.entries(STAT_KEYS)) {
+    const levelStat = role[`character_level_${roleKey}_list`]?.[level - 1] || 0;
+    const character = Math.floor(levelStat * (1 + stars * enh.grade_ratio * 1e-4) + stars * enh[`grade_${roleKey}`]);
+    let rec = 0;
+    for (const sub of [cls, corp.toUpperCase(), 'Personal']) {
+      rec += (recycle.get(sub)?.[roleKey] || 0) * (research.get(RESEARCH_TID[sub]) || 0);
+    }
+    const bond = bondRow?.[`${cls.toLowerCase()}_${roleKey}_rate`] || 0;
+    const base = character + Math.floor(rec) + Math.round(bond);
+    const withCore = Math.round(base * (1 + core * enh[`core_${roleKey}`] * 1e-4));
+
+    let gear = 0;
+    for (const slot of GEAR_SLOTS) {
+      const row = equipRows.get(c[`${slot}_equip_tid`] || 0);
+      if (!row) continue;
+      const stat = (row.stat || []).filter((s) => s.stat_type === equipKey).reduce((sum, s) => sum + s.stat_value, 0);
+      const maker = GEAR_MANUFACTURERS[c[`${slot}_equip_corporation_type`] || 0];
+      const sameMaker = maker?.toLowerCase() === corp.toLowerCase();
+      gear += Math.round(stat * (1 + (sameMaker ? 0.3 : 0) + Math.max(c[`${slot}_equip_lv`] || 0, 0) * 0.1));
+    }
+    out[key] = withCore + gear + cubeAt(buffKey) + favAt(buffKey);
+  }
+
+  // Combat power, same formula as the game, to check the stats above.
+  const crit = (role.critical_ratio || 0) * 1e-4;
+  const critDmg = (role.critical_damage || 0) * 1e-4 - 1;
+  const survive = Math.floor((out.hp + out.def * 100) * 0.7);
+  const attack = Math.floor(out.atk * (1 + crit * critDmg) * 18);
+  let olPower = 0;
+  for (const slot of GEAR_SLOTS) {
+    for (const i of [1, 2, 3]) {
+      for (const f of effects.get(String(c[`${slot}_equip_option${i}_id`] || 0))?.function_details || []) {
+        olPower += Math.max(f.function_battlepower || 0, 0) / 1000;
+      }
+    }
+  }
+  const coef = 1.3 + (c.skill1_lv || 0) * 0.01 + (c.skill2_lv || 0) * 0.01 + (c.ulti_skill_lv || 0) * 0.02
+    + round8(cubeAt('powers') * 1e-4) + round8(favAt('powers') * 1e-4) + round8(olPower * 0.1);
+  out.combat_power_calculated = Math.round((survive + attack) * coef * 0.01);
+  return out;
+}
+
+const equipCache = new WeakMap();
+function equipIndex(tables) {
+  if (!equipCache.has(tables)) {
+    equipCache.set(tables, new Map((tables.get(EQUIP_TABLE)?.records || []).map((r) => [r.id, r])));
+  }
+  return equipCache.get(tables);
+}
+
+// ------------------------------------------------------------ one Nikke
+
+// blablalink stores treasure (SSR) levels 0-based: API level 2 is Phase 3 in
+// game, which is the max. Dolls (R/SR) show the API level as is.
+function favoriteItem(tid, apiLevel, tables) {
+  if (!tid) {
+    return { id: 0, kind: null, name: null, rarity: null, level: 0, max_level: null, maxed: false, api_level: 0 };
+  }
+  const data = tables.get(`equip/en/favorite_${tid}.json`) || {};
+  const rarity = data.favorite_rare || (tid >= 200000 ? 'SSR' : null);
+  const treasure = rarity === 'SSR';
+  const offset = treasure ? 1 : 0;
+  const level = apiLevel + offset;
+  const maxLevel = data.max_level != null ? data.max_level + offset : treasure ? 3 : 15;
+  return {
+    id: tid, kind: treasure ? 'treasure' : 'doll', name: data.name_localkey || (treasure ? 'Treasure' : 'Doll'),
+    rarity, level, max_level: maxLevel, maxed: level >= maxLevel, api_level: apiLevel,
+  };
+}
+
+function skillText(detail, level) {
+  if (!detail?.description_localkey) return null;
+  const i = Math.max((level || 1) - 1, 0);
+  return detail.description_localkey
+    .replace(/\{description_value_(\d+)\}/g, (all, k) => {
+      const list = detail.description_value_list?.[k - 1]?.description_value;
+      return list?.length ? String(list[Math.min(i, list.length - 1)]) : all;
+    })
+    .replace(/<\/?(color|word_group)[^>]*>/g, '')
+    .trim();
+}
+
+function skillInfo(role, c) {
+  if (!role) return {};
+  const ult = role.ulti_skill_detail || {};
+  const cds = ult.skill_cooltime_list || [];
+  const cd = cds.length ? cds[Math.min(c.ulti_skill_lv || 1, cds.length) - 1] : ult.skill_cooltime;
+  return {
+    burst_cooldown_s: cd ? cd / 100 : null,
+    burst_next_stage: BURST_NEXT[role.change_burst_step] ?? role.change_burst_step ?? null,
+    texts: {
+      s1: skillText(role.skill1_detail, c.skill1_lv),
+      s2: skillText(role.skill2_detail, c.skill2_lv),
+      burst: skillText(ult, c.ulti_skill_lv),
+    },
+  };
+}
+
+// Materials for the next level and for level 10. Entry i = cost from level i+1 to i+2.
+function skillCosts(role, c, inventory) {
+  const out = {};
+  if (!role) return out;
+  for (const [key, , lvKey, tableKey] of SKILLS) {
+    const lv = c[lvKey] || 1;
+    const costAt = (i) => Object.fromEntries((role[tableKey]?.[i]?.costs || [])
+      .filter((x) => x?.item_id && x.name_localkey).map((x) => [x.name_localkey, x.item_value]));
+    const toMax = {};
+    for (let i = lv - 1; i < 9; i++) {
+      for (const [name, n] of Object.entries(costAt(i))) toMax[name] = (toMax[name] || 0) + n;
+    }
+    const next = lv < 10 ? costAt(lv - 1) : {};
+    out[key] = {
+      level: lv, next, to_max: toMax,
+      next_affordable: affordable(next, inventory), to_max_affordable: affordable(toMax, inventory),
+    };
+  }
+  return out;
+}
+
+// true/false, or null when the inventory doesn't list one of the materials.
+function affordable(cost, inventory) {
+  if (isEmpty(cost)) return null;
+  const have = new Map(Object.entries(inventory).filter(([, v]) => typeof v === 'number')
+    .map(([k, v]) => [k.toLowerCase(), v]));
+  const items = Object.entries(cost);
+  if (items.some(([name]) => !have.has(name.toLowerCase()))) return null;
+  return items.every(([name, n]) => have.get(name.toLowerCase()) >= n);
+}
+
+// Both levels come from blablalink: the details endpoint gives the Nikke's own
+// level, the roster list gives its actual one.
+function levelSource(own, actual) {
+  if ((actual || 0) <= (own || 0)) return 'own';
+  return (own || 0) <= 1 ? 'synchro_slot' : 'synchro_top5';
+}
+
+// Gear ids look like 3 S C TT 01: S = slot, C = class, TT = tier.
+function decodeGear(c, effects) {
+  const gear = {};
+  const totals = {};
+  for (const slot of GEAR_SLOTS) {
+    const get = (key) => c[`${slot}_equip_${key}`] || 0;
+    const tid = get('tid');
+    const lines = [];
+    for (const i of [1, 2, 3]) {
+      const opt = get(`option${i}_id`);
+      if (!opt) continue;
+      const eff = effects.get(String(opt));
+      if (!eff) {
+        lines.push({ option_id: opt, stat: null, value_pct: null, tier: null });
+        continue;
+      }
+      for (const f of eff.function_details || []) {
+        const stat = OL_LINES[f.function_type] ?? f.function_type;
+        const value = round2(Math.abs(f.function_value || 0) / 100);
+        lines.push({ stat, value_pct: value, tier: f.level ?? null });
+        totals[stat] = round2((totals[stat] || 0) + value);
+      }
+    }
+    const tier = get('tier');
+    gear[slot] = {
+      equipped: Boolean(tid),
+      tier: !tier ? null : tier >= 10 ? 'Overload' : `T${tier}`,
+      class: GEAR_CLASSES[Math.floor(tid / 10000) % 10] ?? null,
+      manufacturer_bonus: GEAR_MANUFACTURERS[get('corporation_type')] ?? null,
+      level: get('lv'),
+      tid,
+      overload_lines: lines,
+    };
+  }
+  return { gear, totals };
+}
+
+function cubeInfo(id, level) {
+  return { id: id || 0, name: id ? CUBES[id] ?? `Unknown (${id})` : null, level: level || 0 };
+}
+
+// ------------------------------------------------------------ whole account
+
+const HANDLED = new Set(['name_code', 'lv', 'grade', 'core', 'skill1_lv', 'skill2_lv', 'ulti_skill_lv',
+  'harmony_cube_tid', 'harmony_cube_lv', 'favorite_item_tid', 'favorite_item_lv', 'combat', 'attractive_lv',
+  'arena_harmony_cube_tid', 'arena_harmony_cube_lv', 'arena_combat']);
+
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+function normalize(raw, { nikkes, stages, tables }, manual = {}) {
+  const inventory = manual.inventory || {};
+  const manualCubes = manual.cubes || {};
+  const outRaw = raw.outpost || {};
+  const outpost = isObject(outRaw.outpost_info) ? outRaw.outpost_info : outRaw;
+  const basic = raw.profile_basic || {};
+  const info = isObject(basic.basic_info) ? basic.basic_info : basic;
+  const listLevel = new Map((raw.characters || []).map((c) => [c.name_code, c.lv]));
+  const effects = new Map((raw.state_effects || []).map((e) => [String(e.id), e]));
+
+  const roster = (raw.character_details || []).map((c) => {
+    const who = nikkes.get(c.name_code) || {};
+    const { gear, totals } = decodeGear(c, effects);
+    const level = listLevel.get(c.name_code) || c.lv;
+    const role = who.resource_id != null ? tables.get(`roledata/${who.resource_id}-v2-en.json`) : null;
+    const stats = computeStats(c, level, role, tables, outpost, effects);
+    const source = levelSource(c.lv, level);
+    return {
+      name_code: c.name_code,
+      name: who.name || `Unknown (${c.name_code})`,
+      rarity: who.rarity ?? null,
+      element: who.element ?? null,
+      class: who.class ?? null,
+      burst: who.burst ?? null,
+      weapon: who.weapon ?? null,
+      manufacturer: who.manufacturer ?? null,
+      level: level ?? null,
+      own_level: c.lv ?? null,
+      level_source: source,
+      in_synchro: source !== 'own',
+      limit_break: { stars: c.grade || 0, core: c.core || 0 },
+      skills: { s1: c.skill1_lv ?? null, s2: c.skill2_lv ?? null, burst: c.ulti_skill_lv ?? null },
+      cube: cubeInfo(c.harmony_cube_tid, c.harmony_cube_lv),
+      arena_cube: cubeInfo(c.arena_harmony_cube_tid, c.arena_harmony_cube_lv),
+      arena_combat_power: c.arena_combat ?? null,
+      favorite_item: favoriteItem(c.favorite_item_tid || 0, c.favorite_item_lv || 0, tables),
+      bond: c.attractive_lv ?? null,
+      combat_power: c.combat ?? null,
+      stats: stats && { hp: stats.hp, atk: stats.atk, def: stats.def },
+      skill_info: skillInfo(role, c),
+      skill_costs: skillCosts(role, c, inventory),
+      combat_power_calculated: stats && stats.combat_power_calculated,
+      gear,
+      overload_totals_pct: totals,
+      extra: Object.fromEntries(Object.entries(c)
+        .filter(([k]) => !HANDLED.has(k) && !GEAR_SLOTS.some((s) => k.startsWith(`${s}_equip_`)))),
+    };
+  });
+  roster.sort((a, b) => (b.combat_power || 0) - (a.combat_power || 0));
+
+  const owned = new Set(roster.map((n) => n.name_code));
+  return {
+    format: 'nikke-export/account',
+    exported_at: raw.exported_at ?? null,
+    server: raw.server ?? null,
+    profile: {
+      nickname: info.nickname ?? null,
+      level: info.lv ?? null,
+      owned_nikkes: info.character_count ?? null,
+      account_created: day(info.created_at),
+      last_active: day(info.last_action_at),
+      campaign_normal: stages.get(info.progress_normal_campaign) ?? info.progress_normal_campaign ?? null,
+      campaign_hard: stages.get(info.progress_hard_campaign) ?? info.progress_hard_campaign ?? null,
+      towers: Object.fromEntries(Object.keys(info).sort()
+        .filter((k) => k.startsWith('progress_') && k.endsWith('_tower'))
+        .map((k) => [k.replace('progress_', '').replace('_tower', ''), info[k]])),
+      profile_team: (info.profile_team || []).filter((t) => t.name_code)
+        .map((t) => nikkes.get(t.name_code)?.name || t.name_code),
+      raw: info,
+    },
+    outpost: {
+      synchro_level: outpost.synchro_level ?? null,
+      outpost_level: outpost.outpost_battle_level ?? null,
+      recycling_research: Object.fromEntries((outpost.recycle_room_researches || [])
+        .map((r) => [RESEARCH[r.tid] ?? String(r.tid), r.lv ?? null])),
+      raw: outpost,
+    },
+    resources: resources(info),
+    inventory_manual: inventory,
+    cubes: cubeInventory(roster, manualCubes),
+    roster,
+    not_owned_ssr: [...nikkes].filter(([code, v]) => !owned.has(code) && v.rarity === 'SSR' && v.name && v.visible)
+      .map(([, v]) => v.name).sort(),
+  };
+}
+
+// Cube level is account-wide, so any equipped cube shows its real level.
+// blablalink can't see unequipped cubes, so those levels are entered by hand.
+function cubeInventory(roster, manual) {
+  return Object.entries(CUBES).map(([key, name]) => {
+    const id = Number(key);
+    const pve = roster.filter((n) => n.cube.id === id);
+    const arena = roster.filter((n) => n.arena_cube.id === id);
+    const levels = [...pve.map((n) => n.cube.level), ...arena.map((n) => n.arena_cube.level)];
+    const [level, source] = levels.length ? [Math.max(...levels), 'equipped']
+      : name in manual ? [manual[name], 'entered by you'] : [null, 'unknown'];
+    return {
+      id, name, level, level_source: source,
+      equipped_pve: pve.map((n) => n.name), equipped_arena: arena.map((n) => n.name),
+    };
+  });
+}
+
+function resources(info) {
+  const vals = new Map();
+  for (const c of info.currencies || []) {
+    const v = parseInt(c.value, 10);
+    if (!Number.isNaN(v)) vals.set(c.type, v);
+  }
+  const out = {};
+  const other = {};
+  for (const [id, v] of vals) {
+    if (CURRENCIES[id]) out[CURRENCIES[id]] = v;
+    else other[id] = v;
+  }
+  if (vals.has(98) || vals.has(99)) out.gems = (vals.get(98) || 0) + (vals.get(99) || 0);
+  if (!isEmpty(other)) out.other_currency_ids = other;
+  return out;
+}
+
+function day(v) {
+  const n = parseInt(v, 10);
+  return Number.isNaN(n) ? null : new Date(n * 1000).toISOString().slice(0, 10);
+}
+
+// ------------------------------------------------------------ outputs
+
+function limitBreakLabel(lb) {
+  return `${lb.stars}★${lb.core ? ` +${lb.core}` : ''}`;
+}
+
+function burstLabel(n) {
+  const normal = { I: 'II', II: 'III', III: 'Full Burst' }[n.burst];
+  const { burst_next_stage: next, burst_cooldown_s: cd } = n.skill_info;
+  return (n.burst || '?') + (next && normal && next !== normal ? ` (→${next})` : '') + (cd ? `, ${cd}s` : '');
+}
+
+function overloadLabel(totals) {
+  return Object.entries(totals).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}%`).join(', ') || '-';
+}
+
+function favoriteLabel(fav) {
+  if (!fav.id) return '-';
+  if (fav.kind === 'treasure') return `${fav.name} (treasure) Phase ${fav.level}/${fav.max_level}`;
+  return `${fav.rarity || '?'} doll Lv ${fav.level}/${fav.max_level}`;
+}
+
+const costLabel = (cost) => Object.entries(cost).map(([name, n]) => `${thousands(n)} ${name}`).join(', ') || '-';
+const pairs = (o) => Object.entries(o).map(([k, v]) => `${k} ${v}`).join(', ');
+const row = (...cells) => `| ${cells.join(' | ')} |`;
+const header = (...cells) => [row(...cells), `|${'---|'.repeat(cells.length)}`];
+
+function toMarkdown(acc) {
+  const { profile: p, outpost: o, resources: res } = acc;
+  const lines = [
+    '# NIKKE account export', '',
+    `- Exported: ${acc.exported_at}  `,
+    `- Server: ${acc.server?.label}  `,
+    `- Commander: ${p.nickname || '?'} (level ${p.level || '?'})  `,
+    `- Account created: ${p.account_created || '?'}, last active: ${p.last_active || '?'}  `,
+    `- Campaign: Normal ${p.campaign_normal || '?'}, Hard ${p.campaign_hard || '?'}  `,
+    `- Tribe towers: ${pairs(p.towers) || '?'}  `,
+    `- Synchro Device level: ${o.synchro_level || '?'}, Outpost level: ${o.outpost_level || '?'}  `,
+  ];
+  if (!isEmpty(o.recycling_research)) lines.push(`- Recycling Room: ${pairs(o.recycling_research)}`);
+
+  lines.push('', '## Resources', '',
+    "From your blablalink profile. blablalink doesn't share item inventory, so manuals, modules, "
+    + 'manufacturer arms and doll kits are only listed if you entered them yourself.', '',
+    ...header('Resource', 'Amount', 'Source'));
+  for (const [key, label] of RESOURCE_LABELS) {
+    if (res[key] != null) lines.push(row(label, thousands(res[key]), 'blablalink'));
+  }
+  const items = Object.entries(acc.inventory_manual).filter(([k]) => !k.startsWith('_'));
+  for (const [k, v] of items) lines.push(row(k, Number.isInteger(v) ? thousands(v) : v, 'entered by you'));
+  if (!items.length) {
+    lines.push(row('Skill Manuals, Burst Manuals, Custom Modules, Manufacturer Arms, doll kits', '?', 'not shared by blablalink'));
+  }
+
+  lines.push('', `## Roster (${acc.roster.length} Nikkes, sorted by combat power)`, '',
+    'Burst shows stage and cooldown at the current burst skill level; (→I) etc. marks a Nikke that '
+    + 'sends the burst chain somewhere other than the next stage. '
+    + 'Skills are S1/S2/Burst. Overload lines are summed across all four gear pieces. '
+    + 'Lv shows where the level comes from: *own level*, *Synchro slot* (own level 1, raised by the '
+    + 'Synchro Device) or *Synchro top 5* (own level 200, raised past it). Both numbers come from '
+    + "blablalink, none are estimated. HP/ATK/DEF are calculated the way blablalink's "
+    + 'Nikke page does it (base stats, limit break, core, research, bond, gear, cube, doll); '
+    + "recomputing CP from them matches the game's CP to within 1 point.", '',
+    ...header('Nikke', 'Rarity', 'Element', 'Class', 'Burst', 'Weapon', 'Manufacturer', 'Lv', 'Limit break', 'Skills',
+      'Bond', 'PvE Cube', 'Arena Cube', 'Doll / treasure', 'OL lines', 'HP', 'ATK', 'DEF', 'CP'));
+  const cubeLabel = (c) => (c.name ? `${c.name} ${c.level}` : '-');
+  for (const n of acc.roster) {
+    lines.push(row(n.name, n.rarity || '?', n.element || '?', n.class || '?', burstLabel(n), n.weapon || '?',
+      n.manufacturer || '?',
+      n.level_source === 'own' ? n.level : `${n.level} (${LEVEL_SOURCE_LABEL[n.level_source]})`,
+      limitBreakLabel(n.limit_break), `${n.skills.s1}/${n.skills.s2}/${n.skills.burst}`, n.bond || '-',
+      cubeLabel(n.cube), cubeLabel(n.arena_cube), favoriteLabel(n.favorite_item), overloadLabel(n.overload_totals_pct),
+      n.stats?.hp ?? '?', n.stats?.atk ?? '?', n.stats?.def ?? '?', n.combat_power || '-'));
+  }
+
+  lines.push('', '## Skill upgrade costs', '',
+    "For Nikkes above level 1 with a skill below 10. Costs come from the game's own tables (credits "
+    + "aren't included there). *Can afford* is checked against the inventory you entered, one upgrade at a time: "
+    + "two upgrades that need the same manuals can't both be paid for.", '',
+    ...header('Nikke', 'Skill', 'Lv', 'Next level costs', 'Can afford next', 'To 10 costs', 'Can afford to 10'));
+  const yesNo = (v) => (v === null ? '?' : v ? 'yes' : 'no');
+  for (const n of acc.roster) {
+    if ((n.level || 0) <= 1) continue;
+    for (const [key, label] of SKILLS) {
+      const sk = n.skill_costs[key];
+      if (!sk || sk.level >= 10) continue;
+      lines.push(row(n.name, label, sk.level, costLabel(sk.next), yesNo(sk.next_affordable),
+        costLabel(sk.to_max), yesNo(sk.to_max_affordable)));
+    }
+  }
+
+  lines.push('', '## Harmony Cubes', '',
+    'Cube level is account-wide. blablalink only reports cubes that are equipped, so levels of '
+    + 'unequipped cubes are the ones you entered (or show ?).', '',
+    ...header('Cube', 'Level', 'Source', 'PvE equipped on', 'Arena equipped on'));
+  for (const c of acc.cubes) {
+    lines.push(row(c.name, c.level ?? '?', c.level_source, c.equipped_pve.join(', ') || '-', c.equipped_arena.join(', ') || '-'));
+  }
+
+  lines.push('', '## Gear by piece', '',
+    'Lv is the gear enhancement level (0-5). Each Overload line shows its value and roll tier (T1-T15). '
+    + 'Mfr is the manufacturer bonus. Nikkes with no gear are left out.', '',
+    ...header('Nikke', 'Slot', 'Gear', 'Lv', 'Mfr', 'Line 1', 'Line 2', 'Line 3'));
+  for (const n of acc.roster) {
+    for (const slot of GEAR_SLOTS) {
+      const g = n.gear[slot];
+      if (!g.equipped) continue;
+      const ol = g.overload_lines.map((l) => (l.stat ? `${l.stat} ${l.value_pct}% (T${l.tier})` : `? (${l.option_id})`));
+      lines.push(row(n.name, slot, `${g.tier || '?'} ${g.class || ''}`, g.level, g.manufacturer_bonus || '-',
+        ol[0] || '-', ol[1] || '-', ol[2] || '-'));
+    }
+  }
+
+  if (acc.not_owned_ssr.length) {
+    lines.push('', `## SSRs not owned (${acc.not_owned_ssr.length})`, '', acc.not_owned_ssr.join(', '));
+  }
+  return lines.join('\n') + '\n';
+}
+
+function csv(rows) {
+  const cell = (v) => {
+    const s = String(v ?? '');
+    return /[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+  };
+  return rows.map((r) => r.map(cell).join(',') + '\r\n').join('');
+}
+
+function toRosterCsv(acc) {
+  return csv([
+    ['name', 'rarity', 'element', 'class', 'burst', 'weapon', 'manufacturer', 'level', 'level_source', 'own_level',
+      'stars', 'core', 's1', 's2', 'burst_skill', 'burst_cooldown_s', 'burst_next_stage', 'cube', 'cube_level',
+      'arena_cube', 'arena_cube_level', 'favorite_item', 'favorite_kind', 'favorite_level', 'favorite_max_level',
+      'favorite_api_level', 'bond', 'hp', 'atk', 'def', 'combat_power', 'overload_lines'],
+    ...acc.roster.map((n) => [
+      n.name, n.rarity, n.element, n.class, n.burst, n.weapon, n.manufacturer, n.level, n.level_source, n.own_level,
+      n.limit_break.stars, n.limit_break.core, n.skills.s1, n.skills.s2, n.skills.burst,
+      n.skill_info.burst_cooldown_s, n.skill_info.burst_next_stage, n.cube.name, n.cube.level,
+      n.arena_cube.name, n.arena_cube.level, n.favorite_item.name, n.favorite_item.kind, n.favorite_item.level,
+      n.favorite_item.max_level, n.favorite_item.api_level, n.bond, n.stats?.hp, n.stats?.atk, n.stats?.def,
+      n.combat_power, overloadLabel(n.overload_totals_pct)]),
+  ]);
+}
+
+function toGearCsv(acc) {
+  const rows = [['nikke', 'slot', 'tier', 'class', 'level', 'manufacturer_bonus',
+    ...[1, 2, 3].flatMap((i) => [`line${i}_stat`, `line${i}_pct`, `line${i}_tier`])]];
+  for (const n of acc.roster) {
+    for (const slot of GEAR_SLOTS) {
+      const g = n.gear[slot];
+      if (!g.equipped) continue;
+      rows.push([n.name, slot, g.tier, g.class, g.level, g.manufacturer_bonus,
+        ...[0, 1, 2].flatMap((i) => {
+          const l = g.overload_lines[i] || {};
+          return [l.stat, l.value_pct, l.tier];
+        })]);
+    }
+  }
+  return csv(rows);
+}
+
+// Page behaviour for index.html. tools/build.mjs puts this after formatter.js.
+
+const $ = (id) => document.getElementById(id);
+const MATERIALS = [
+  'Skill Manual I', 'Skill Manual II', 'Skill Manual III',
+  'Burst Manual I', 'Burst Manual II', 'Burst Manual III',
+  'H.S.T.A. Code Manual', 'P.S.I.D. Code Manual', 'A.N.M.I. Code Manual', 'Z.E.U.S. Code Manual', 'D.M.T.R. Code Manual',
+];
+const MATERIAL_HINT = {
+  'H.S.T.A. Code Manual': 'Fire', 'P.S.I.D. Code Manual': 'Water', 'A.N.M.I. Code Manual': 'Wind',
+  'Z.E.U.S. Code Manual': 'Electric', 'D.M.T.R. Code Manual': 'Iron',
+};
+
+let raw = null;
+let data = null;
+let account = null;
+let manual = { inventory: {}, cubes: {} };
+try { manual = { ...manual, ...JSON.parse(localStorage.getItem('nikke-export-manual') || '{}') }; } catch { /* storage blocked */ }
+
+function status(text, isError = false) {
+  $('status').textContent = text;
+  $('status').classList.toggle('error', isError);
+}
+
+// ---------------------------------------------------------------- loading
+
+const downloaded = new Map();
+function getJson(path) {
+  if (!downloaded.has(path)) {
+    const request = fetch(cdnUrl(path), { signal: AbortSignal.timeout(30000) }).then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    });
+    request.catch(() => downloaded.delete(path)); // so opening the file again retries it
+    downloaded.set(path, request);
+  }
+  return downloaded.get(path);
+}
+
+let latest = 0;
+async function open(file) {
+  const turn = ++latest;
+  let json;
+  try {
+    json = JSON.parse((await file.text()).replace(/^﻿/, ''));
+  } catch {
+    return status(`${file.name} isn't a file this page can read. Choose the nikke-raw-…json file from step 1.`, true);
+  }
+  if (json?.format !== 'nikke-export/raw') {
+    if (importManual(json)) return status('Added the amounts from that file to your materials.');
+    return status(`${file.name} isn't an export from step 1. Choose the file that starts with nikke-raw.`, true);
+  }
+  status('Downloading game data…');
+  try {
+    const loaded = await loadGameData(json, getJson, (done, total) => {
+      if (turn === latest) status(`Downloading game data… ${done} of ${total}`);
+    });
+    if (turn !== latest) return; // another file was opened meanwhile
+    raw = json;
+    data = loaded;
+  } catch {
+    if (turn === latest) status("Couldn't download the game data. Check your internet connection and open the file again.", true);
+    return;
+  }
+  render();
+  if (data.failed.length) {
+    status(`Some game data didn't download (${data.failed.length} files), so a few stats are missing. Open the file again to retry.`, true);
+  } else {
+    status(`Loaded ${file.name}`);
+  }
+  $('result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
+function render() {
+  account = normalize(raw, data, manual);
+  const p = account.profile;
+  $('summary').textContent = [
+    p.nickname && `${p.nickname} (${account.server?.label || '?'})`,
+    `${account.roster.length} Nikkes`,
+    account.outpost.synchro_level && `Synchro level ${account.outpost.synchro_level}`,
+    p.campaign_normal && `Campaign ${p.campaign_normal}`,
+  ].filter(Boolean).join(' · ');
+  $('roster').replaceChildren(...account.roster.map((n) => {
+    const tr = document.createElement('tr');
+    const cells = [n.name, n.element, n.burst, n.level, limitBreakLabel(n.limit_break),
+      `${n.skills.s1}/${n.skills.s2}/${n.skills.burst}`, n.combat_power?.toLocaleString('en')];
+    cells.forEach((text, i) => {
+      const td = document.createElement('td');
+      td.textContent = text ?? '-';
+      if (i === 3 || i === 6) td.className = 'num';
+      tr.append(td);
+    });
+    return tr;
+  }));
+  $('result').hidden = false;
+  $('manual').hidden = false;
+  renderManual();
+}
+
+// ---------------------------------------------------------------- materials and cubes
+
+function numberField(label, value, onChange) {
+  const el = document.createElement('label');
+  const input = Object.assign(document.createElement('input'), { type: 'number', min: 0, value: value ?? '' });
+  input.addEventListener('input', () => onChange(input.value === '' ? null : Math.max(0, Math.floor(Number(input.value)))));
+  el.append(label, input);
+  return el;
+}
+
+function set(group, name, value) {
+  if (value === null) delete manual[group][name];
+  else manual[group][name] = value;
+  saveManual();
+}
+
+function saveManual() {
+  try { localStorage.setItem('nikke-export-manual', JSON.stringify(manual)); } catch { /* storage blocked */ }
+  if (raw) account = normalize(raw, data, manual);
+}
+
+function renderManual() {
+  $('items').replaceChildren(...MATERIALS.map((name) =>
+    numberField(MATERIAL_HINT[name] ? `${name} (${MATERIAL_HINT[name]})` : name, manual.inventory[name],
+      (v) => set('inventory', name, v))));
+  $('other').value = Object.entries(manual.inventory).filter(([k]) => !MATERIALS.includes(k))
+    .map(([k, v]) => `${k}: ${v}`).join('\n');
+  const unseen = account.cubes.filter((c) => c.level_source !== 'equipped');
+  $('cube-box').hidden = !unseen.length;
+  $('cubes').replaceChildren(...unseen.map((c) =>
+    numberField(c.name, manual.cubes[c.name], (v) => set('cubes', c.name, v))));
+}
+
+$('other').addEventListener('input', () => {
+  const kept = Object.entries(manual.inventory).filter(([k]) => MATERIALS.includes(k));
+  const typed = $('other').value.split('\n').map((line) => line.match(/^\s*(.+?)\s*[:=]\s*([\d.,\s]+)$/))
+    .filter(Boolean).map(([, name, n]) => [name, Number(n.replace(/\D/g, ''))]);
+  manual.inventory = Object.fromEntries([...kept, ...typed]);
+  saveManual();
+});
+
+// A plain {"Skill Manual I": 120, "Piercing": 3} file fills in the form.
+function importManual(json) {
+  if (!json || typeof json !== 'object' || json.format) return false;
+  const entries = Object.entries(json).filter(([k, v]) => !k.startsWith('_') && Number.isFinite(v));
+  if (!entries.length) return false;
+  const cubes = Object.values(CUBES);
+  for (const [k, v] of entries) manual[cubes.includes(k) ? 'cubes' : 'inventory'][k] = v;
+  saveManual();
+  if (raw) renderManual();
+  return true;
+}
+
+// ---------------------------------------------------------------- saving
+
+const FILES = {
+  md: ['nikke-report.md', 'text/markdown', toMarkdown],
+  roster: ['nikke-roster.csv', 'text/csv', (a) => '﻿' + toRosterCsv(a)], // the BOM makes Excel read UTF-8
+  gear: ['nikke-gear.csv', 'text/csv', (a) => '﻿' + toGearCsv(a)],
+  json: ['nikke-account.json', 'application/json', (a) => JSON.stringify(a, null, 2)],
+};
+for (const btn of document.querySelectorAll('[data-save]')) {
+  btn.addEventListener('click', () => {
+    const [name, type, make] = FILES[btn.dataset.save];
+    const url = URL.createObjectURL(new Blob([make(account)], { type }));
+    Object.assign(document.createElement('a'), { href: url, download: name }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  });
+}
+
+// For browsers that block the clipboard API on pages opened from disk.
+function copyFallback(text) {
+  const box = Object.assign(document.createElement('textarea'), { value: text });
+  document.body.append(box);
+  box.select();
+  const copied = document.execCommand('copy');
+  box.remove();
+  return copied;
+}
+
+$('copy').addEventListener('click', async () => {
+  const text = toMarkdown(account);
+  const copied = await navigator.clipboard.writeText(text).then(() => true, () => copyFallback(text));
+  $('copy').textContent = copied ? 'Copied' : "Couldn't copy. Use Save report";
+  setTimeout(() => { $('copy').textContent = 'Copy for AI'; }, 2500);
+});
+
+// ---------------------------------------------------------------- opening files
+
+$('file').addEventListener('change', () => {
+  const [file] = $('file').files;
+  if (file) open(file);
+  $('file').value = ''; // so choosing the same file again works
+});
+// Accept drops anywhere, so a near miss doesn't navigate away to the file.
+addEventListener('dragover', (e) => { e.preventDefault(); $('drop').classList.add('over'); });
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+addEventListener('drop', (e) => {
+  e.preventDefault();
+  $('drop').classList.remove('over');
+  const [file] = e.dataTransfer.files;
+  if (file) open(file);
+});
+$('bookmarklet').addEventListener('click', (e) => {
+  e.preventDefault();
+  $('drag-hint').textContent = "Don't click it here. Drag it to your bookmarks bar (Ctrl+Shift+B shows the bar), then click it on blablalink.com.";
+});
+
+</script>
+</body>
+</html>
