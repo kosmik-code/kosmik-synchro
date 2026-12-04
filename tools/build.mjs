@@ -19,7 +19,7 @@ const bookmarklet = read('exporter/nikke-export.user.js')
   .join(' ');
 new Function(bookmarklet); // throws if the one-line version doesn't parse
 
-const script = ['formatter', 'i18n', 'page'].map((name) => read(`web/${name}.js`)).join('\n').replace(/^export /gm, '');
+const script = ['formatter', 'sample', 'i18n', 'page'].map((name) => read(`web/${name}.js`)).join('\n').replace(/^export /gm, '');
 
 const parts = {
   __ICON__: 'data:image/svg+xml,' + encodeURIComponent(read('assets/icon.svg')),

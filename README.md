@@ -9,6 +9,7 @@ Kosmik Synchro turns your account into a report you can paste into ChatGPT or Cl
 - **Nothing to install.** One web page and one bookmark.
 - **Real numbers.** HP, ATK, DEF and CP are worked out the way the game does, and checked against your in-game CP.
 - **Knows what upgrades cost.** Add your skill materials and the report says which skill upgrades you can afford.
+- **Ready for raids.** Shows the current or next Solo Raid and Union Raid bosses, what they're weak to, and your strongest Attackers against each one.
 - **Private.** Your file is read in your browser and never uploaded. The page only downloads public game data.
 
 The page is in Spanish or English and comes in three looks (Studio, Daylight, Pixel), shared with [Kosmik Voice](https://github.com/kosmik-code/kosmik-voice), [Kosmik Layouts](https://github.com/kosmik-code/kosmik-layouts) and [Kosmik Stagehand](https://github.com/kosmik-code/kosmik-stagehand).
@@ -24,9 +25,11 @@ Open **https://kosmik-code.github.io/kosmik-synchro/**, or download `index.html`
 
 1. **Save the bookmark.** Drag the *Synchro export* button to your bookmarks bar. You only do this once.
 2. **Get your data.** Log in to blablalink and click the bookmark there. A `nikke-raw-….json` file downloads.
-3. **Open the file.** Drop it on the page and press **Copy for AI**.
+3. **Open the file.** Drop it on the page and press **Copy**.
 
 > **Keep the browser's developer tools closed on blablalink.** The site freezes itself while they're open, and the export stalls with it.
+
+To look around first, press **See a sample account** on the page.
 
 If you'd rather not use a bookmark, install `exporter/nikke-export.user.js` in Tampermonkey or Violentmonkey.
 
@@ -47,6 +50,7 @@ blablalink can't see your inventory or cubes nobody has equipped. Type them on t
 |---|---|
 | `exporter/nikke-export.user.js` | The bookmark: collects the data on blablalink |
 | `web/formatter.js` | Turns that data into the report, spreadsheets and JSON |
+| `web/sample.js` | The made-up account behind *See a sample account* |
 | `web/page.*`, `web/style.css`, `web/i18n.js` | The page and its text |
 | `web/kosmik-ui.*` | Shared with the other Kosmik apps; keep all copies identical |
 | `tools/build.mjs` | Builds `index.html` from the files above |

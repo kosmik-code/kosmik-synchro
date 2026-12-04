@@ -10,10 +10,10 @@
   <style>__CSS__</style>
 </head>
 <body>
-  <!-- Static text is English until page.js applies the chosen language (data-i18n = text, data-i18n-attr = attr:key;...). -->
+  <!-- page.js fills in the text in the chosen language (data-i18n = text, data-i18n-attr = attr:key;...). -->
   <header class="bar">
     <h1 class="brand"><span class="brand-mark" aria-hidden="true"></span>Kosmik<span>Synchro</span></h1>
-    <button type="button" class="small" id="steps-toggle" aria-expanded="true" aria-controls="steps" data-i18n="steps.title">First steps</button>
+    <button type="button" class="small" id="view" hidden></button>
     <span id="account" class="pill"><span class="pill-text"></span></span>
     <details class="k-menu">
       <summary aria-label="Look and language" title="Look and language" data-i18n-attr="aria-label:html.appearance;title:html.appearance">
@@ -55,11 +55,40 @@
   <p id="notice" class="notice" role="status" hidden></p>
 
   <main>
-    <label id="drop">
-      <input type="file" id="file" class="sr-only" accept=".json,application/json">
-      <strong data-i18n="drop.title">Drop your file here</strong>
-      <span class="hint" data-i18n="drop.hint">or click to choose it. It's read on your computer and never uploaded.</span>
-    </label>
+    <div id="start">
+      <label id="drop">
+        <input type="file" id="file" class="sr-only" accept=".json,application/json">
+        <strong data-i18n="drop.title">Drop your file here</strong>
+        <span class="hint" data-i18n="drop.hint">or click to choose it. It's read on your computer and never uploaded.</span>
+      </label>
+
+      <div class="about">
+        <section class="card" id="contents">
+          <h2 data-i18n="get.title"></h2>
+          <dl>
+            <dt data-i18n="get.nikkes"></dt><dd data-i18n="get.nikkesText"></dd>
+            <dt data-i18n="get.gear"></dt><dd data-i18n="get.gearText"></dd>
+            <dt data-i18n="get.skills"></dt><dd data-i18n="get.skillsText"></dd>
+            <dt data-i18n="get.cubes"></dt><dd data-i18n="get.cubesText"></dd>
+            <dt data-i18n="get.account"></dt><dd data-i18n="get.accountText"></dd>
+          </dl>
+          <button type="button" id="sample" data-i18n="get.sample"></button>
+        </section>
+        <section class="card" id="raids" hidden>
+          <h2 data-i18n="raids.title"></h2>
+          <div id="raid-list"></div>
+        </section>
+        <section class="card">
+          <h2 data-i18n="faq.title"></h2>
+          <dl>
+            <dt data-i18n="faq.safe"></dt><dd data-i18n="faq.safeText"></dd>
+            <dt data-i18n="faq.stuck"></dt><dd data-i18n="faq.stuckText"></dd>
+            <dt data-i18n="faq.empty"></dt><dd data-i18n="faq.emptyText"></dd>
+            <dt data-i18n="faq.missing"></dt><dd data-i18n="faq.missingText"></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
 
     <div id="result" class="layout" hidden>
       <section class="card">
@@ -76,10 +105,10 @@
       </section>
 
       <div class="col">
-        <section class="card">
+        <section class="card" id="report">
           <h2 data-i18n="report.title">Your report</h2>
           <div class="actions">
-            <button type="button" class="primary" id="copy" data-i18n="report.copy">Copy for AI</button>
+            <button type="button" class="primary" id="copy" data-i18n="report.copy">Copy</button>
             <button type="button" id="another" data-i18n="report.another">Open another file</button>
           </div>
           <p class="hint" data-i18n="report.hint">Paste it into ChatGPT or Claude and ask, for example, which five Nikkes to invest in next.</p>

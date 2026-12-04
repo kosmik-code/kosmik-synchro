@@ -426,7 +426,6 @@ input[type="color"] { width: 36px; height: 30px; padding: 0; border: 0; backgrou
 
 .bar { flex-wrap: wrap; gap: 10px 14px; }
 #account { margin-left: auto; min-width: 0; max-width: 320px; }
-#steps-toggle[aria-expanded="true"] { color: var(--muted); }
 
 main, .steps-bar, #notice, footer.hint { width: calc(100% - 32px); max-width: 1408px; margin: 16px auto 0; }
 
@@ -463,13 +462,30 @@ main, .steps-bar, #notice, footer.hint { width: calc(100% - 32px); max-width: 14
 
 /* ---------- opening a file ---------- */
 #drop {
-  display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 260px; padding: 24px; text-align: center; cursor: pointer;
+  display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 190px; padding: 24px; text-align: center; cursor: pointer;
   border: 2px dashed var(--line-strong); border-radius: var(--radius); background: var(--sunken);
 }
 #drop strong { font-size: 17px; }
 #drop:hover, #drop:focus-within, .dropping #drop { border-color: var(--select); }
 /* With a report open there's no drop area, so the whole window lights up instead. */
 .dropping::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; box-shadow: inset 0 0 0 4px var(--select); }
+
+/* ---------- about, under the drop area ---------- */
+.about { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-top: 16px; }
+.about dl { margin: 0; }
+.about dt { font-weight: 600; }
+.about dd { margin: 1px 0 10px; color: var(--muted); font-size: 13px; }
+.about dd:last-child { margin-bottom: 0; }
+.about dl:has(+ button) { margin-bottom: 14px; }
+@media (max-width: 1080px) { .about { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- raids (on the start page and next to the report) ---------- */
+.raid { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bosses { list-style: none; margin: 8px 0 14px; padding: 0; display: grid; gap: 6px; }
+.bosses:last-child { margin-bottom: 0; }
+.bosses li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 6px 10px; background: var(--sunken); border-radius: var(--radius); }
+.bosses .hint { margin: 0; line-height: 20px; }
+.bosses .best { flex-basis: 100%; }
 
 /* ---------- report ---------- */
 .layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
@@ -511,10 +527,10 @@ footer span { margin-right: auto; }
 </style>
 </head>
 <body>
-  <!-- Static text is English until page.js applies the chosen language (data-i18n = text, data-i18n-attr = attr:key;...). -->
+  <!-- page.js fills in the text in the chosen language (data-i18n = text, data-i18n-attr = attr:key;...). -->
   <header class="bar">
     <h1 class="brand"><span class="brand-mark" aria-hidden="true"></span>Kosmik<span>Synchro</span></h1>
-    <button type="button" class="small" id="steps-toggle" aria-expanded="true" aria-controls="steps" data-i18n="steps.title">First steps</button>
+    <button type="button" class="small" id="view" hidden></button>
     <span id="account" class="pill"><span class="pill-text"></span></span>
     <details class="k-menu">
       <summary aria-label="Look and language" title="Look and language" data-i18n-attr="aria-label:html.appearance;title:html.appearance">
@@ -556,11 +572,40 @@ footer span { margin-right: auto; }
   <p id="notice" class="notice" role="status" hidden></p>
 
   <main>
-    <label id="drop">
-      <input type="file" id="file" class="sr-only" accept=".json,application/json">
-      <strong data-i18n="drop.title">Drop your file here</strong>
-      <span class="hint" data-i18n="drop.hint">or click to choose it. It's read on your computer and never uploaded.</span>
-    </label>
+    <div id="start">
+      <label id="drop">
+        <input type="file" id="file" class="sr-only" accept=".json,application/json">
+        <strong data-i18n="drop.title">Drop your file here</strong>
+        <span class="hint" data-i18n="drop.hint">or click to choose it. It's read on your computer and never uploaded.</span>
+      </label>
+
+      <div class="about">
+        <section class="card" id="contents">
+          <h2 data-i18n="get.title"></h2>
+          <dl>
+            <dt data-i18n="get.nikkes"></dt><dd data-i18n="get.nikkesText"></dd>
+            <dt data-i18n="get.gear"></dt><dd data-i18n="get.gearText"></dd>
+            <dt data-i18n="get.skills"></dt><dd data-i18n="get.skillsText"></dd>
+            <dt data-i18n="get.cubes"></dt><dd data-i18n="get.cubesText"></dd>
+            <dt data-i18n="get.account"></dt><dd data-i18n="get.accountText"></dd>
+          </dl>
+          <button type="button" id="sample" data-i18n="get.sample"></button>
+        </section>
+        <section class="card" id="raids" hidden>
+          <h2 data-i18n="raids.title"></h2>
+          <div id="raid-list"></div>
+        </section>
+        <section class="card">
+          <h2 data-i18n="faq.title"></h2>
+          <dl>
+            <dt data-i18n="faq.safe"></dt><dd data-i18n="faq.safeText"></dd>
+            <dt data-i18n="faq.stuck"></dt><dd data-i18n="faq.stuckText"></dd>
+            <dt data-i18n="faq.empty"></dt><dd data-i18n="faq.emptyText"></dd>
+            <dt data-i18n="faq.missing"></dt><dd data-i18n="faq.missingText"></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
 
     <div id="result" class="layout" hidden>
       <section class="card">
@@ -577,10 +622,10 @@ footer span { margin-right: auto; }
       </section>
 
       <div class="col">
-        <section class="card">
+        <section class="card" id="report">
           <h2 data-i18n="report.title">Your report</h2>
           <div class="actions">
-            <button type="button" class="primary" id="copy" data-i18n="report.copy">Copy for AI</button>
+            <button type="button" class="primary" id="copy" data-i18n="report.copy">Copy</button>
             <button type="button" id="another" data-i18n="report.another">Open another file</button>
           </div>
           <p class="hint" data-i18n="report.hint">Paste it into ChatGPT or Claude and ask, for example, which five Nikkes to invest in next.</p>
@@ -1274,6 +1319,68 @@ function toGearCsv(acc) {
   return csv(rows);
 }
 
+// A made-up account in the same format as a real export, so people can see a report before making one.
+
+// name_code, gear class (1 attacker, 2 defender, 3 supporter), limit break, core, skills, cube, Overload pieces.
+const SAMPLE_NIKKES = [
+  [5129, 1, 3, 2, [10, 10, 10], 1000302, 4], // Rapi: Red Hood
+  [5101, 1, 3, 1, [10, 7, 10], 1000314, 4], // Red Hood
+  [5105, 1, 3, 0, [8, 10, 8], 1000302, 3], // Scarlet: Black Shadow
+  [5065, 2, 3, 3, [10, 10, 7], 1000303, 2], // Crown
+  [5124, 2, 2, 0, [7, 7, 7], 1000314, 2], // Cinderella
+  [5004, 1, 3, 0, [7, 10, 7], 1000307, 1], // Alice
+  [5044, 1, 2, 0, [7, 4, 7], 1000301, 1], // Modernia
+  [5011, 3, 3, 0, [7, 10, 5], 1000303, 0], // Liter
+  [5137, 3, 1, 0, [7, 7, 7], 0, 0], // Little Mermaid
+  [5125, 3, 1, 0, [5, 7, 5], 0, 0], // Grave
+  [5099, 3, 2, 0, [4, 7, 5], 1000303, 0], // Naga
+  [5100, 2, 1, 0, [4, 7, 4], 0, 0], // Tia
+  [5066, 1, 1, 0, [4, 4, 5], 0, 0], // Helm
+  [5007, 1, 2, 0, [4, 4, 7], 0, 0], // Privaty
+  [5040, 3, 1, 0, [4, 4, 4], 0, 0], // Rapunzel
+  [5061, 3, 0, 0, [4, 4, 4], 0, 0], // Dorothy
+  [5001, 1, 1, 0, [4, 4, 4], 0, 0], // Maxwell
+  [5008, 2, 0, 0, [4, 4, 4], 0, 0], // Blanc
+  [5009, 1, 0, 0, [4, 4, 4], 0, 0], // Noir
+  [3009, 3, 2, 0, [1, 4, 4], 0, 0], // N102
+];
+const SAMPLE_LINES = [['IncElementDmg', 1809, 7], ['StatAtk', 1040, 8], ['StatAmmoLoad', 5542, 6], ['StatCritical', 372, 5]];
+
+function sampleAccount() {
+  const synchro = 320;
+  const details = SAMPLE_NIKKES.map(([code, role, grade, core, skills, cube, overload], i) => {
+    const c = {
+      name_code: code, lv: i < 5 ? 200 : 1, grade, core, attractive_lv: 30 - i,
+      skill1_lv: skills[0], skill2_lv: skills[1], ulti_skill_lv: skills[2],
+      harmony_cube_tid: cube, harmony_cube_lv: cube ? 7 : 0,
+    };
+    GEAR_SLOTS.forEach((slot, s) => {
+      const tier = s < overload ? 10 : 9;
+      Object.assign(c, {
+        [`${slot}_equip_tid`]: 3000000 + (s + 1) * 100000 + role * 10000 + tier * 100 + 1,
+        [`${slot}_equip_tier`]: tier, [`${slot}_equip_lv`]: i < 8 ? 5 : 3,
+      });
+      if (tier === 10) for (const n of [1, 2]) c[`${slot}_equip_option${n}_id`] = 1 + ((i + s + n) % SAMPLE_LINES.length);
+    });
+    return c;
+  });
+  return {
+    format: 'nikke-export/raw', sample: true, exported_at: new Date().toISOString(), server: { label: 'Global' },
+    profile_basic: { basic_info: {
+      nickname: 'Sample account', lv: 180, character_count: details.length,
+      progress_normal_campaign: 6024012, progress_hard_campaign: 7012005,
+      currencies: [[99, 18400], [2000, 42000000], [1000, 38000000], [3000, 61000], [5200, 12], [12000, 140]].map(([type, value]) => ({ type, value })),
+    } },
+    outpost: { outpost_info: {
+      synchro_level: synchro, outpost_battle_level: 240,
+      recycle_room_researches: [[1001, 180], [1101, 120], [1102, 110], [1103, 110]].map(([tid, lv]) => ({ tid, lv })),
+    } },
+    characters: details.map((c) => ({ name_code: c.name_code, lv: synchro })),
+    character_details: details,
+    state_effects: SAMPLE_LINES.map(([function_type, function_value, level], i) => ({ id: i + 1, function_details: [{ function_type, function_value, level }] })),
+  };
+}
+
 // Page text in Spanish (Rioplatense) and English. Same API as the other Kosmik apps.
 // The report itself stays in English.
 
@@ -1281,6 +1388,7 @@ const ES = {
   'html.appearance': 'Aspecto e idioma',
   'look.title': 'Aspecto', 'look.studio': 'Estudio', 'look.daylight': 'Claro', 'look.pixel': 'Pixel',
   'lang.group': 'Idioma',
+  'nav.start': 'Volver al inicio', 'nav.report': 'Ver tu reporte',
   'steps.title': 'Primeros pasos',
   'steps.save': 'Guardá el marcador',
   'steps.saveHint': 'Arrastrá el botón a tu barra de marcadores (aparece con Ctrl+Shift+B). Una sola vez.',
@@ -1292,6 +1400,22 @@ const ES = {
   'steps.dragMe': 'Acá no hace nada: arrastralo a tu barra de marcadores y tocalo en blablalink.',
   'drop.title': 'Soltá tu archivo acá',
   'drop.hint': 'o hacé clic para elegirlo. Se lee en tu computadora y no se sube a ningún lado.',
+  'get.title': 'Qué incluye el reporte',
+  'get.nikkes': 'Todas tus Nikkes', 'get.nikkesText': 'Nivel, limit break, habilidades, vínculo, HP, ATK, DEF y CP.',
+  'get.gear': 'Equipo', 'get.gearText': 'Cada pieza con sus líneas de Overload y qué tan buenas salieron.',
+  'get.skills': 'Mejoras de habilidades', 'get.skillsText': 'Cuánto cuesta cada una y, si cargás tus materiales, cuáles podés pagar.',
+  'get.cubes': 'Cubos, muñecos y tesoros', 'get.cubesText': 'Quién los tiene y en qué nivel.',
+  'get.account': 'Recursos y progreso', 'get.accountText': 'Gemas, créditos, campaña, torres y las SSR que te faltan.',
+  'get.sample': 'Ver una cuenta de ejemplo',
+  'raids.title': 'Raids',
+  'raids.until': 'Hasta el {date}', 'raids.from': 'Empieza el {date}', 'raids.ended': 'Terminó el {date}',
+  'raids.weak': 'Débil a {element}', 'raids.best': 'Tus Attackers más fuertes: {names}',
+  'faq.title': 'Preguntas frecuentes',
+  'faq.safe': '¿Qué hace el marcador?', 'faq.safeText': 'Lee lo mismo que tu perfil de blablalink, con la sesión que ya tenés abierta. No ve tu contraseña ni tus cookies, y no cambia nada en tu cuenta.',
+  'faq.stuck': 'La exportación se traba', 'faq.stuckText': 'Cerrá las herramientas de desarrollador del navegador. blablalink se congela mientras están abiertas.',
+  'faq.empty': 'No encuentra mi cuenta', 'faq.emptyText': 'Vinculá tu cuenta de NIKKE en blablalink y probá de nuevo.',
+  'faq.missing': '¿Qué no incluye?', 'faq.missingText': 'Tu inventario, el equipo sin usar y los resultados de arena y raids: blablalink no los comparte. Los materiales los podés cargar a mano.',
+  'sample.name': 'Cuenta de ejemplo',
   'account.none': 'Sin datos todavía',
   'load.progress': 'Descargando datos del juego… {done} de {total}',
   'load.start': 'Descargando datos del juego…',
@@ -1304,7 +1428,7 @@ const ES = {
   'col.name': 'Nikke', 'col.element': 'Elemento', 'col.burst': 'Burst', 'col.level': 'Nivel', 'col.lb': 'Limit break',
   'col.skills': 'Habilidades', 'col.cp': 'CP',
   'report.title': 'Tu reporte',
-  'report.copy': 'Copiar para la IA',
+  'report.copy': 'Copiar',
   'report.another': 'Abrir otro archivo',
   'report.hint': 'Pegalo en ChatGPT o Claude y preguntale, por ejemplo, en qué cinco Nikkes invertir ahora. El reporte está en inglés.',
   'report.save': 'Guardar una copia',
@@ -1316,7 +1440,7 @@ const ES = {
   'items.other': 'Otros objetos, uno por línea',
   'items.added': 'Materiales agregados',
   'cubes.title': 'Nivel de los cubos sin equipar',
-  'el.Fire': 'Fuego', 'el.Water': 'Agua', 'el.Wind': 'Viento', 'el.Electric': 'Eléctrico', 'el.Iron': 'Hierro',
+  'el.Fire': 'Fuego', 'el.Water': 'Agua', 'el.Wind': 'Viento', 'el.Electronic': 'Eléctrico', 'el.Iron': 'Hierro',
   'foot.unofficial': 'Herramienta de fans no oficial, sin relación con SHIFT UP ni Level Infinite.',
   'foot.more': 'Más herramientas de Kosmik',
   'foot.source': 'Código fuente',
@@ -1327,6 +1451,7 @@ const EN = {
   'html.appearance': 'Look and language',
   'look.title': 'Look', 'look.studio': 'Studio', 'look.daylight': 'Daylight', 'look.pixel': 'Pixel',
   'lang.group': 'Language',
+  'nav.start': 'Back to start', 'nav.report': 'See your report',
   'steps.title': 'First steps',
   'steps.save': 'Save the bookmark',
   'steps.saveHint': 'Drag the button to your bookmarks bar (Ctrl+Shift+B shows it). Only once.',
@@ -1338,6 +1463,22 @@ const EN = {
   'steps.dragMe': "It does nothing here: drag it to your bookmarks bar, then click it on blablalink.",
   'drop.title': 'Drop your file here',
   'drop.hint': "or click to choose it. It's read on your computer and never uploaded.",
+  'get.title': "What's in the report",
+  'get.nikkes': 'Every Nikke you own', 'get.nikkesText': 'Level, limit break, skills, bond, HP, ATK, DEF and CP.',
+  'get.gear': 'Gear', 'get.gearText': 'Each piece with its Overload lines and how good the rolls are.',
+  'get.skills': 'Skill upgrades', 'get.skillsText': 'What each one costs and, if you add your materials, which you can afford.',
+  'get.cubes': 'Cubes, dolls and treasures', 'get.cubesText': 'Who has them and at what level.',
+  'get.account': 'Resources and progress', 'get.accountText': "Gems, credits, campaign, towers and the SSRs you're missing.",
+  'get.sample': 'See a sample account',
+  'raids.title': 'Raids',
+  'raids.until': 'Until {date}', 'raids.from': 'Starts {date}', 'raids.ended': 'Ended {date}',
+  'raids.weak': 'Weak to {element}', 'raids.best': 'Your strongest Attackers: {names}',
+  'faq.title': 'Common questions',
+  'faq.safe': 'What does the bookmark do?', 'faq.safeText': "It reads what your blablalink profile shows, using the login you already have. It doesn't see your password or cookies, and changes nothing on your account.",
+  'faq.stuck': 'The export gets stuck', 'faq.stuckText': "Close your browser's developer tools. blablalink freezes while they're open.",
+  'faq.empty': "It can't find my account", 'faq.emptyText': 'Link your NIKKE account on blablalink and try again.',
+  'faq.missing': "What's not included?", 'faq.missingText': "Your inventory, unused gear, and arena and raid results: blablalink doesn't share them. You can type in your materials.",
+  'sample.name': 'Sample account',
   'account.none': 'No data yet',
   'load.progress': 'Downloading game data… {done} of {total}',
   'load.start': 'Downloading game data…',
@@ -1350,7 +1491,7 @@ const EN = {
   'col.name': 'Nikke', 'col.element': 'Element', 'col.burst': 'Burst', 'col.level': 'Level', 'col.lb': 'Limit break',
   'col.skills': 'Skills', 'col.cp': 'CP',
   'report.title': 'Your report',
-  'report.copy': 'Copy for AI',
+  'report.copy': 'Copy',
   'report.another': 'Open another file',
   'report.hint': 'Paste it into ChatGPT or Claude and ask, for example, which five Nikkes to invest in next.',
   'report.save': 'Save a copy',
@@ -1362,7 +1503,7 @@ const EN = {
   'items.other': 'Other items, one per line',
   'items.added': 'Materials added',
   'cubes.title': 'Levels of unequipped cubes',
-  'el.Fire': 'Fire', 'el.Water': 'Water', 'el.Wind': 'Wind', 'el.Electric': 'Electric', 'el.Iron': 'Iron',
+  'el.Fire': 'Fire', 'el.Water': 'Water', 'el.Wind': 'Wind', 'el.Electronic': 'Electric', 'el.Iron': 'Iron',
   'foot.unofficial': 'Unofficial fan tool, not affiliated with SHIFT UP or Level Infinite.',
   'foot.more': 'More Kosmik tools',
   'foot.source': 'Source code',
@@ -1402,7 +1543,7 @@ const MATERIALS = {
   'Skill Manual I': null, 'Skill Manual II': null, 'Skill Manual III': null,
   'Burst Manual I': null, 'Burst Manual II': null, 'Burst Manual III': null,
   'H.S.T.A. Code Manual': 'Fire', 'P.S.I.D. Code Manual': 'Water', 'A.N.M.I. Code Manual': 'Wind',
-  'Z.E.U.S. Code Manual': 'Electric', 'D.M.T.R. Code Manual': 'Iron',
+  'Z.E.U.S. Code Manual': 'Electronic', 'D.M.T.R. Code Manual': 'Iron',
 };
 
 let raw = null;
@@ -1428,10 +1569,26 @@ function toast(text, tone = 'ok') {
   toastTimer = setTimeout(() => { $('toast').hidden = true; }, 4000);
 }
 
-function showSteps(show) {
-  $('steps').hidden = !show;
-  $('steps-toggle').setAttribute('aria-expanded', show);
+// ---------------------------------------------------------------- start page and report
+
+let onReport = false;
+function setView(report) {
+  onReport = report;
+  $('steps').hidden = $('start').hidden = report;
+  $('result').hidden = !report;
+  $(report ? 'report' : 'contents').after($('raids'));
+  render();
+  scrollTo(0, 0);
 }
+
+// Each switch is a history entry, so the browser's Back button works too.
+function goTo(report) {
+  if (report !== onReport) history.pushState({ report }, '');
+  setView(report);
+}
+history.replaceState(null, '');
+addEventListener('popstate', (e) => setView(Boolean(e.state?.report && raw)));
+$('view').addEventListener('click', () => goTo(!onReport));
 
 // ---------------------------------------------------------------- loading
 
@@ -1448,9 +1605,7 @@ function getJson(path) {
   return downloaded.get(path);
 }
 
-let latest = 0;
 async function open(file) {
-  const turn = ++latest;
   let json;
   try {
     json = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
@@ -1462,6 +1617,12 @@ async function open(file) {
     notice('');
     return toast(t('items.added'));
   }
+  show(json);
+}
+
+let latest = 0;
+async function show(json) {
+  const turn = ++latest;
   notice(t('load.start'));
   let loaded;
   try {
@@ -1475,22 +1636,27 @@ async function open(file) {
   if (turn !== latest) return; // another file was opened meanwhile
   raw = json;
   data = loaded;
+  if (raw.sample) {
+    const cp = new Map(normalize(raw, data).roster.map((n) => [n.name_code, n.combat_power_calculated]));
+    for (const c of raw.character_details) c.combat = cp.get(c.name_code);
+  }
   notice(data.failed.length ? t('load.partial', { n: data.failed.length }) : '');
-  $('drop').hidden = true;
-  $('result').hidden = false;
-  showSteps(false);
-  render();
+  goTo(true);
 }
 
 function render() {
+  $('view').hidden = !raw;
+  $('view').textContent = t(onReport ? 'nav.start' : 'nav.report');
+  renderRaids();
   if (!raw) {
     $('account').firstElementChild.textContent = t('account.none');
     return;
   }
   account = normalize(raw, data, manual);
+  renderRaids();
   const { profile, outpost, server, roster } = account;
-  $('account').className = 'pill tone-ok';
-  $('account').firstElementChild.textContent = [profile.nickname, server?.label].filter(Boolean).join(' · ');
+  $('account').className = `pill tone-${raw.sample ? 'warn' : 'ok'}`;
+  $('account').firstElementChild.textContent = raw.sample ? t('sample.name') : [profile.nickname, server?.label].filter(Boolean).join(' · ');
   $('summary').textContent = [
     t('roster.count', { n: roster.length }),
     outpost.synchro_level && t('roster.synchro', { n: outpost.synchro_level }),
@@ -1498,7 +1664,7 @@ function render() {
   ].filter(Boolean).join(' · ');
   $('roster').replaceChildren(...roster.map((n) => {
     const tr = document.createElement('tr');
-    const cells = [n.name, n.element, n.burst, n.level, limitBreakLabel(n.limit_break),
+    const cells = [n.name, n.element && t(`el.${n.element}`), n.burst, n.level, limitBreakLabel(n.limit_break),
       `${n.skills.s1}/${n.skills.s2}/${n.skills.burst}`, n.combat_power?.toLocaleString(getLanguage())];
     cells.forEach((text, i) => {
       const td = document.createElement('td');
@@ -1510,6 +1676,55 @@ function render() {
   }));
   renderManual();
 }
+
+// ---------------------------------------------------------------- raids
+
+const WEAK_TO = { 100001: 'Water', 200001: 'Electronic', 300001: 'Fire', 400001: 'Iron', 500001: 'Wind' }; // by the boss's element
+const RAID_KINDS = { SoloRaidCommon: 'Solo Raid', UnionRaid: 'Union Raid' };
+let raids = [];
+
+// The current or next season of each raid, or the last one if none is announced.
+function pickRaids(waves) {
+  const now = Date.now() / 1000;
+  return Object.entries(RAID_KINDS).map(([type, kind]) => {
+    const all = waves.filter((w) => w.type_name === type && w.season_start_ts && w.difficulty_type !== 'Hard');
+    const open = all.filter((w) => w.season_end_ts > now).map((w) => w.season_start_ts);
+    const start = open.length ? Math.min(...open) : Math.max(...all.map((w) => w.season_start_ts));
+    const bosses = all.filter((w) => w.season_start_ts === start).sort((a, b) => a.wave_order - b.wave_order);
+    return { kind, start: start * 1000, end: bosses[0]?.season_end_ts * 1000, bosses };
+  }).filter((r) => r.bosses.length).sort((a, b) => a.start - b.start);
+}
+
+function make(tag, className, ...children) {
+  const el = document.createElement(tag);
+  el.className = className;
+  el.append(...children);
+  return el;
+}
+
+function renderRaids() {
+  $('raids').hidden = !raids.length;
+  const now = Date.now();
+  $('raid-list').replaceChildren(...raids.flatMap(({ kind, start, end, bosses }) => {
+    const [key, at] = end < now ? ['ended', end] : start > now ? ['from', start] : ['until', end];
+    const date = new Date(at).toLocaleDateString(getLanguage(), { day: 'numeric', month: 'short' });
+    return [
+      make('div', 'raid', make('strong', '', kind), make('span', `badge${key === 'until' ? ' tone-ok' : ''}`, t(`raids.${key}`, { date }))),
+      make('ul', 'bosses', ...bosses.map((w) => {
+        const weak = WEAK_TO[w.bosses[0]?.element_id?.[0]];
+        const li = make('li', '', make('span', '', w.wave_name.en), make('span', 'hint', weak ? t('raids.weak', { element: t(`el.${weak}`) }) : ''));
+        const best = (account?.roster ?? []).filter((n) => n.class === 'Attacker' && n.element === weak).slice(0, 3);
+        if (best.length) li.append(make('span', 'hint best', t('raids.best', { names: best.map((n) => n.name).join(', ') })));
+        return li;
+      })),
+    ];
+  }));
+}
+
+getJson('boss/ai_lineup_boss.json').then((waves) => {
+  raids = pickRaids(waves);
+  renderRaids();
+}).catch(() => { /* offline: the card stays hidden */ });
 
 // ---------------------------------------------------------------- materials and cubes
 
@@ -1610,6 +1825,7 @@ $('file').addEventListener('change', () => {
   if (file) open(file);
   $('file').value = ''; // so choosing the same file again works
 });
+$('sample').addEventListener('click', () => show(sampleAccount()));
 $('another').addEventListener('click', () => $('file').click());
 // Accept drops anywhere, so a near miss doesn't navigate away to the file.
 const dropping = (on) => document.body.classList.toggle('dropping', on);
@@ -1625,7 +1841,6 @@ $('bookmarklet').addEventListener('click', (e) => {
   e.preventDefault();
   toast(t('steps.dragMe'), 'warn');
 });
-$('steps-toggle').addEventListener('click', () => showSteps($('steps').hidden));
 
 // ---------------------------------------------------------------- language
 
